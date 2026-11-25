@@ -3,6 +3,7 @@ import { HostAppLayout, type Page } from "./components/layouts/HostAppLayout";
 import { PagerProvider } from "./components/layouts/PagerProvider";
 import { HeaderProvider } from "./components/layouts/Header";
 import { FooterProvider } from "./components/layouts/Footer";
+import { AlertProvider } from "./components/layouts/Alerts";
 import { WelcomePage } from "./pages/WelcomePage";
 import { SetupPage } from "./pages/SetupPage";
 import { InitializationPage } from "./pages/InitializationPage";
