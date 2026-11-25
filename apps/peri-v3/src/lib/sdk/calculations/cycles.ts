@@ -6,7 +6,7 @@ import type {
 } from "@repo/config-schema/config-v2.schema";
 import type { Phase } from "../types";
 import { phasesOfCycle } from "./predictions";
-import { toPlainDate } from "./dates";
+import { toLocalDate } from "@/lib/utils/dates";
 
 export type CycleStats = {
   /** Average cycle length in days and the largest deviation from it */
@@ -52,9 +52,9 @@ export const cycleStats = (cycles: Cycle[]): CycleStats => {
  */
 export const dayOfCycle = (
   cycle: Cycle,
-  today: Temporal.PlainDate = Temporal.Now.plainDateISO("UTC"),
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(),
 ): number => {
-  const start = toPlainDate(cycle.start_date);
+  const start = toLocalDate(cycle.start_date);
   return start.until(today, { largestUnit: "days" }).days + 1;
 };
 

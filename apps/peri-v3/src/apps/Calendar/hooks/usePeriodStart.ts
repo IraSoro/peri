@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { usePredictions } from "@/lib/sdk/app/hooks";
-import { toLocalDate } from "@/lib/sdk/calculations/dates";
+import { toLocalDate } from "@/lib/utils/dates";
 import { containsDay, type Period } from "../periods";
 
 // How many days before a predicted period it can already be marked as started

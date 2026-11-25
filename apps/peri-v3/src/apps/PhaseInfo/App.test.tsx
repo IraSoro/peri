@@ -28,7 +28,12 @@ describe("PhaseInfoApp", () => {
 
   it("shows the phase of a logged cycle", async () => {
     await cycles.update(() => {
-      return [{ start_date: "2020-01-01T00:00:00.000Z", period_length: 5 }];
+      return [
+        {
+          start_date: new Date("2020-01-01T12:00:00").toISOString(),
+          period_length: 5,
+        },
+      ];
     });
 
     const html = render();

@@ -16,7 +16,7 @@ import {
 } from "@/lib/sdk/calculations/cycles";
 import { phasesByDay } from "@/lib/sdk/calculations/predictions";
 import type { Phase } from "@/lib/sdk/types";
-import { toLocalDate } from "@/lib/sdk/calculations/dates";
+import { toLocalDate } from "@/lib/utils/dates";
 import { Typography } from "@/components/ui/Typography";
 import {
   Collapsible,

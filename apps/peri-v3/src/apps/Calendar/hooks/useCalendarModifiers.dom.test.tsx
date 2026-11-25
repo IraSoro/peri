@@ -22,7 +22,7 @@ const today = Temporal.Now.plainDateISO();
 const run = (offset: number, length: number) => {
   return Array.from({ length }, (_, index) => {
     const day = today.add({ days: offset + index });
-    return { date: `${day.toString()}T12:00:00.000Z` };
+    return { date: new Date(`${day.toString()}T12:00:00`).toISOString() };
   });
 };
 

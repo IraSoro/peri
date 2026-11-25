@@ -62,14 +62,14 @@ beforeAll(async () => {
   }
 });
 
-async function addCycle(start = "2025-01-01T00:00:00.000Z") {
+async function addCycle(start = new Date("2025-01-01T12:00:00").toISOString()) {
   await cycles.update(() => {
     return [{ start_date: start, period_length: 5 }];
   });
 }
 
 const iso = (date: Temporal.PlainDate) => {
-  return `${date.toString()}T00:00:00.000Z`;
+  return new Date(`${date.toString()}T12:00:00`).toISOString();
 };
 
 afterEach(async () => {
@@ -89,11 +89,13 @@ describe("PeriodStatusApp countdown", () => {
   });
 
   it("shows the day number of the period while it lasts", async () => {
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await addCycle(iso(today.subtract({ days: 1 })));
     await predict([
-      `${today.subtract({ days: 1 }).toString()}T00:00:00.000Z`,
-      `${today.toString()}T00:00:00.000Z`,
+      new Date(
+        `${today.subtract({ days: 1 }).toString()}T12:00:00`,
+      ).toISOString(),
+      new Date(`${today.toString()}T12:00:00`).toISOString(),
     ]);
 
     const out = html();
@@ -104,8 +106,10 @@ describe("PeriodStatusApp countdown", () => {
 
   it("shows a low pregnancy chance outside of ovulation", async () => {
     await addCycle();
-    const today = Temporal.Now.plainDateISO("UTC");
-    await predict([`${today.add({ days: 5 }).toString()}T00:00:00.000Z`]);
+    const today = Temporal.Now.plainDateISO();
+    await predict([
+      new Date(`${today.add({ days: 5 }).toString()}T12:00:00`).toISOString(),
+    ]);
 
     const out = html();
 
@@ -115,10 +119,14 @@ describe("PeriodStatusApp countdown", () => {
 
   it("shows a high pregnancy chance on an ovulation day", async () => {
     await addCycle();
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await predict(
-      [`${today.add({ days: 14 }).toString()}T00:00:00.000Z`],
-      [`${today.toString()}T00:00:00.000Z`],
+      [
+        new Date(
+          `${today.add({ days: 14 }).toString()}T12:00:00`,
+        ).toISOString(),
+      ],
+      [new Date(`${today.toString()}T12:00:00`).toISOString()],
     );
 
     const out = html();
@@ -129,7 +137,7 @@ describe("PeriodStatusApp countdown", () => {
 
   it("shows today when the period is predicted for today", async () => {
     await addCycle();
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await predict([iso(today)]);
 
     const out = html();
@@ -140,7 +148,7 @@ describe("PeriodStatusApp countdown", () => {
 
   it("shows the delay when the predicted start is past", async () => {
     await addCycle();
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await predict([iso(today.subtract({ days: 2 })), iso(today)]);
 
     const out = html();
@@ -153,8 +161,8 @@ describe("PeriodStatusApp countdown", () => {
 
   it("shows the days to the predicted period", async () => {
     await addCycle();
-    const date = Temporal.Now.plainDateISO("UTC").add({ days: 12 });
-    await predict([`${date.toString()}T00:00:00.000Z`]);
+    const date = Temporal.Now.plainDateISO().add({ days: 12 });
+    await predict([new Date(`${date.toString()}T12:00:00`).toISOString()]);
 
     expect(html()).toContain("12 days");
   });

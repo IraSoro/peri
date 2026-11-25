@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Temporal } from "temporal-polyfill";
 import {
   daysLeftInPhase,
@@ -11,7 +11,7 @@ const TODAY = Temporal.PlainDate.from("2025-01-10");
 
 const at = (...dates: string[]) => {
   return dates.map((date) => {
-    return { date: `${date}T00:00:00.000Z` };
+    return { date: new Date(`${date}T12:00:00`).toISOString() };
   });
 };
 
@@ -24,7 +24,7 @@ const predictions = (menstruation: string[], ovulation: string[] = []) => {
 
 const logged = (start: string) => {
   return {
-    start_date: `${start}T00:00:00.000Z`,
+    start_date: new Date(`${start}T12:00:00`).toISOString(),
     end_date: null,
     period_length: 5,
     cycle_length: null,
@@ -151,7 +151,7 @@ describe("periodStatus phase", () => {
 describe("phasesByDay", () => {
   const logged = [
     {
-      start_date: "2025-01-01T00:00:00.000Z",
+      start_date: new Date("2025-01-01T12:00:00").toISOString(),
       end_date: null,
       period_length: 3,
       cycle_length: null,
@@ -211,7 +211,7 @@ describe("phasesByDay", () => {
 describe("daysLeftInPhase", () => {
   const cycle = [
     {
-      start_date: "2025-01-01T00:00:00.000Z",
+      start_date: new Date("2025-01-01T12:00:00").toISOString(),
       end_date: null,
       period_length: 3,
       cycle_length: null,
@@ -241,7 +241,7 @@ describe("daysLeftInPhase", () => {
 describe("daysUntilPhase", () => {
   const cycle = [
     {
-      start_date: "2025-01-01T00:00:00.000Z",
+      start_date: new Date("2025-01-01T12:00:00").toISOString(),
       end_date: null,
       period_length: 3,
       cycle_length: null,
@@ -294,5 +294,42 @@ describe("daysUntilPhase", () => {
         Temporal.PlainDate.from("2025-01-02"),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("dates near midnight", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  // One of the two is on another date than UTC at any time of the day
+  it.each(["Pacific/Kiritimati", "Pacific/Pago_Pago"])(
+    "counts from the local today in %s",
+    (zone) => {
+      vi.stubEnv("TZ", zone);
+      const tomorrow = Temporal.Now.plainDateISO().add({ days: 1 });
+      const noon = new Date(`${tomorrow.toString()}T12:00:00`).toISOString();
+
+      const result = periodStatus(
+        { menstruation: { algorithm_id: "a", days: [{ date: noon }] } },
+        [],
+      );
+
+      expect(result.daysUntilPeriod).toBe(1);
+    },
+  );
+
+  it("reads a start saved after local midnight as the local date", () => {
+    vi.stubEnv("TZ", "Asia/Dubai");
+    // Jan 10 00:30 in UTC+4, still Jan 9 in UTC
+    const saved = "2025-01-09T20:30:00.000Z";
+
+    const result = periodStatus(
+      { menstruation: { algorithm_id: "a", days: [{ date: saved }] } },
+      [],
+      TODAY,
+    );
+
+    expect(result.daysUntilPeriod).toBe(0);
   });
 });

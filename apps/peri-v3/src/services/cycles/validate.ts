@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import { toIsoDate } from "@/lib/utils/dates";
+import { daysBetween, toIsoDate } from "@/lib/utils/dates";
 import type { CycleInput, ValidateOperation } from "./types";
 
 export const isList: ValidateOperation = (data: unknown) => {
@@ -77,14 +77,7 @@ export const hasNoOverlappingPeriods: ValidateOperation = (data: unknown) => {
     if (!following) {
       break;
     }
-    const gap = Temporal.Instant.from(item.start_date)
-      .toZonedDateTimeISO("UTC")
-      .until(
-        Temporal.Instant.from(following.start_date).toZonedDateTimeISO("UTC"),
-        {
-          largestUnit: "days",
-        },
-      ).days;
+    const gap = daysBetween(item.start_date, following.start_date);
     if (item.period_length > gap) {
       return {
         ok: false,

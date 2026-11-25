@@ -375,3 +375,29 @@ describe("cycles service", () => {
     });
   });
 });
+
+describe("starts at different times of day", () => {
+  // 27 and a half days apart, 28 dates
+  const first = "2026-06-01T20:00:00.000Z";
+  const second = "2026-06-29T08:00:00.000Z";
+
+  it("counts the cycle length between the dates", async () => {
+    const { service } = await setup();
+
+    await service.update(() => {
+      return [cycle(first), cycle(second)];
+    });
+
+    expect(service.get()[0]?.cycle_length).toBe(28);
+  });
+
+  it("allows a period that lasts until the next start date", async () => {
+    const { service } = await setup();
+
+    const res = await service.update(() => {
+      return [cycle(first, 28), cycle(second)];
+    });
+
+    expect(res).toEqual({ ok: true });
+  });
+});

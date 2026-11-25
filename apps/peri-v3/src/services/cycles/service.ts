@@ -2,7 +2,7 @@ import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
 import { service as store } from "@/services/store/service";
 import type { Service as StoreService } from "@/services/store/service";
-import { formatInstant } from "@/lib/utils/dates";
+import { daysBetween, formatInstant } from "@/lib/utils/dates";
 import type {
   CycleErrorCode,
   CycleInput,
@@ -105,7 +105,7 @@ export class Service {
    *   which the schema requires of the current cycle only
    *
    * Example: starts Jan 1 and Jan 29 -> Jan 1 ends Jan 28 with a length of 28
-   * days, Jan 29 stays open. Days are counted in UTC
+   * days, Jan 29 stays open. Days are counted between UTC dates
    */
   #buildCycles(inputs: CycleInput[]): Cycle[] {
     const sorted = [...inputs].sort((a, b) => {
@@ -121,9 +121,6 @@ export class Service {
           cycle_length: null,
         };
       }
-      const start = Temporal.Instant.from(input.start_date).toZonedDateTimeISO(
-        "UTC",
-      );
       const nextStart = Temporal.Instant.from(
         following.start_date,
       ).toZonedDateTimeISO("UTC");
@@ -131,7 +128,7 @@ export class Service {
         start_date: input.start_date,
         end_date: formatInstant(nextStart.subtract({ days: 1 }).toInstant()),
         period_length: input.period_length,
-        cycle_length: start.until(nextStart, { largestUnit: "days" }).days,
+        cycle_length: daysBetween(input.start_date, following.start_date),
       };
     });
   }
