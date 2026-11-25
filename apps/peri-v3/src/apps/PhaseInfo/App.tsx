@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
 import { Typography } from "@/components/ui/Typography";
 import {
   Accordion,
@@ -10,10 +9,9 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  useCarousel,
 } from "@/components/ui/Carousel";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useHeightTransition } from "@/lib/hooks/useHeightTransition";
+import { ExpandableText } from "@/components/ui/ExpandableText";
 import { defineInternalApp } from "@/lib/sdk/app/api";
 import { NoDataError } from "@/lib/sdk/app/errors";
 import { useCycles, usePredictions } from "@/lib/sdk/app/hooks";
@@ -231,26 +229,8 @@ const Symptom = ({ text }: SymptomProps) => {
 };
 
 const SymptomsAccordion = ({ symptoms }: { symptoms: string[] }) => {
-  const [value, setValue] = useState<string[]>([]);
-  const { emblaApi } = useCarousel();
-
-  // Collapse back to closed whenever the user swipes to another slide, so
-  // returning to this one later doesn't leave it expanded.
-  useEffect(() => {
-    if (!emblaApi) {
-      return;
-    }
-
-    const collapse = () => setValue([]);
-
-    emblaApi.on("select", collapse);
-    return () => {
-      emblaApi.off("select", collapse);
-    };
-  }, [emblaApi]);
-
   return (
-    <Accordion value={value} onValueChange={setValue}>
+    <Accordion>
       <AccordionItem value="symptoms">
         <AccordionTrigger>Frequent symptoms</AccordionTrigger>
         <AccordionContent>
@@ -260,109 +240,6 @@ const SymptomsAccordion = ({ symptoms }: { symptoms: string[] }) => {
         </AccordionContent>
       </AccordionItem>
     </Accordion>
-  );
-};
-
-type ExpandableTextProps = {
-  text: string;
-  maxLength: number;
-};
-
-const ExpandableText = ({ text, maxLength }: ExpandableTextProps) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const { ref: wrapperRef, captureHeight } = useHeightTransition(isExpanded);
-  const { emblaApi } = useCarousel();
-
-  const toggleExpanded = () => {
-    captureHeight();
-    setIsExpanded((prev) => !prev);
-  };
-
-  // Collapse back to the truncated view whenever the user swipes to another
-  // slide, so returning to this one later doesn't leave it expanded.
-  useEffect(() => {
-    if (!emblaApi) {
-      return;
-    }
-
-    const collapse = () => {
-      captureHeight();
-      setIsExpanded(false);
-    };
-
-    emblaApi.on("select", collapse);
-    return () => {
-      emblaApi.off("select", collapse);
-    };
-  }, [emblaApi, captureHeight]);
-
-  const paragraphs = useMemo(
-    () =>
-      text
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter(Boolean),
-    [text],
-  );
-
-  const { visible, isTruncated } = useMemo(() => {
-    let used = 0;
-    const result: string[] = [];
-
-    for (let i = 0; i < paragraphs.length; i++) {
-      const paragraph = paragraphs[i];
-      const remaining = maxLength - used;
-
-      if (paragraph.length <= remaining) {
-        result.push(paragraph);
-        used += paragraph.length;
-        continue;
-      }
-
-      const sliced = paragraph.slice(0, remaining);
-      const lastSpace = sliced.lastIndexOf(" ");
-      const clean = lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced;
-      result.push(`${clean}...`);
-      return { visible: result, isTruncated: true };
-    }
-
-    return { visible: result, isTruncated: false };
-  }, [paragraphs, maxLength]);
-
-  const displayedParagraphs = isExpanded ? paragraphs : visible;
-
-  return (
-    <div ref={wrapperRef} className="overflow-hidden">
-      <div className="text-base-secondary flex flex-col gap-1 md:gap-2">
-        {displayedParagraphs.map((p, index) => {
-          return (
-            <Typography key={index} color="secondary" size={2}>
-              {p}
-            </Typography>
-          );
-        })}
-        {!isExpanded && isTruncated && (
-          <Typography
-            size={2}
-            color="action"
-            onClick={toggleExpanded}
-            className="inline-block self-start"
-          >
-            Show more
-          </Typography>
-        )}
-        {isExpanded && isTruncated && (
-          <Typography
-            size={2}
-            color="action"
-            onClick={toggleExpanded}
-            className="inline-block self-start"
-          >
-            Show less
-          </Typography>
-        )}
-      </div>
-    </div>
   );
 };
 

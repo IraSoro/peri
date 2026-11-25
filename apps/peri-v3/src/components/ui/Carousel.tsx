@@ -31,7 +31,7 @@ type CarouselContextProps = {
 
 const CarouselContext = createContext<CarouselContextProps | null>(null);
 
-export function useCarousel() {
+function useCarousel() {
   const context = useContext(CarouselContext);
 
   if (!context) {

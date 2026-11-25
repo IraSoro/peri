@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 import { Accordion as AccordionPrimitive } from "@base-ui/react";
 import { ChevronDown } from "lucide-react";
-import { useHeightTransition } from "@/lib/hooks/useHeightTransition";
+import { useHeightTransition } from "@/components/ui/hooks/useHeightTransition";
 
 export type AccordionProps = AccordionPrimitive.Root.Props;
 
