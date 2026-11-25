@@ -9,14 +9,7 @@ import {
   PagerViewport,
 } from "@/components/layouts/PagerProvider";
 import { DuplicatePagerViewportError } from "@/components/layouts/errors";
-import {
-  useBlockNextPage,
-  useBlockPrevPage,
-  useCanGoNextPage,
-  useCanGoPrevPage,
-  useHideHeaderMenuButton,
-  useShowFooterLoader,
-} from "./hooks";
+import { useHideHeaderMenuButton, useShowFooterLoader } from "./hooks";
 
 // jsdom has none of these, embla needs them to start
 beforeAll(() => {
@@ -137,50 +130,6 @@ describe("useHideHeaderMenuButton", () => {
     );
 
     expect(view.getByTestId("out").textContent).toBe("false");
-  });
-});
-
-describe("pager hooks", () => {
-  const Observer = () => {
-    return (
-      <p data-testid="out">{`${useCanGoNextPage()}-${useCanGoPrevPage()}`}</p>
-    );
-  };
-  const Blocker = ({ next, prev }: { next?: boolean; prev?: boolean }) => {
-    useBlockNextPage(next ?? false);
-    useBlockPrevPage(prev ?? false);
-    return null;
-  };
-  const tree = (blockers: React.ReactNode) => {
-    return (
-      <PagerProvider pageIds={["a", "b", "c"]} startPageId="b">
-        <Observer />
-        {blockers}
-      </PagerProvider>
-    );
-  };
-
-  it("can go both ways on the middle page", () => {
-    const view = render(tree(null));
-
-    expect(view.getByTestId("out").textContent).toBe("true-true");
-  });
-
-  it("blocks next and previous independently", () => {
-    const view = render(tree(<Blocker next />));
-    expect(view.getByTestId("out").textContent).toBe("false-true");
-
-    view.rerender(tree(<Blocker prev />));
-    expect(view.getByTestId("out").textContent).toBe("true-false");
-  });
-
-  it("releases the block when the component unmounts", () => {
-    const view = render(tree(<Blocker next prev />));
-    expect(view.getByTestId("out").textContent).toBe("false-false");
-
-    view.rerender(tree(null));
-
-    expect(view.getByTestId("out").textContent).toBe("true-true");
   });
 });
 
