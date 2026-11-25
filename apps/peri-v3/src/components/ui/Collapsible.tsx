@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react";
 import { ChevronsUpDown } from "lucide-react";
-import { useHeightTransition } from "@/lib/hooks/useHeightTransition";
+import { useHeightTransition } from "@/components/ui/hooks/useHeightTransition";
 
 export type CollapsibleProps = CollapsiblePrimitive.Root.Props;
 
