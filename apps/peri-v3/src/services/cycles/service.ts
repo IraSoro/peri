@@ -26,6 +26,7 @@ class CycleError extends Error {
   }
 }
 
+/** Reads and changes the logged cycles */
 export class Service {
   #store: StoreService;
   #validations: ValidateOperation[];
@@ -41,10 +42,15 @@ export class Service {
     ];
   }
 
+  /** The logged cycles */
   get(): Cycle[] {
     return this.#store.get().cycles;
   }
 
+  /**
+   * Changes the start dates and period lengths. They are validated and the
+   * rest of every cycle is derived from them, nothing is saved when invalid
+   */
   async update(
     change: (cycles: CycleInput[]) => CycleInput[],
   ): Promise<CycleOperationResult> {
@@ -76,6 +82,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Runs the validations one after another, throws on the first failure */
   #validate(value: unknown): CycleInput[] {
     let data = value;
     for (const validation of this.#validations) {

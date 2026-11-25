@@ -302,7 +302,7 @@ describe("core service", () => {
     });
   });
 
-  describe("modifiers", () => {
+  describe("correctors", () => {
     const days = (...dates: string[]) => {
       return {
         run() {

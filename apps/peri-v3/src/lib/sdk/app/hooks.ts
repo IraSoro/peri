@@ -94,7 +94,7 @@ export function usePastPrediction(
     }
     let stale = false;
     void algorithms
-      .dryRun(activeId, JSON.parse(history) as Cycle[])
+      .run(activeId, JSON.parse(history) as Cycle[])
       .then((res) => {
         if (!stale) {
           setDays(res.ok ? res.days : []);

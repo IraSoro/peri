@@ -1,4 +1,8 @@
-import type { Cycle, Prediction } from "@repo/config-schema/config-v2.schema";
+import type {
+  AlgorithmManifest,
+  Cycle,
+  Prediction,
+} from "@repo/config-schema/config-v2.schema";
 
 export type AlgorithmErrorCode =
   | "already_registered"
@@ -12,8 +16,9 @@ export type AlgorithmError = { code: AlgorithmErrorCode; message: string };
 export type AlgorithmOperationResult =
   { ok: true } | { ok: false; error: AlgorithmError };
 
-export type AlgorithmDryRunResult =
-  { ok: true; days: Prediction["days"] } | { ok: false; error: AlgorithmError };
+export type AlgorithmRunResult =
+  | { ok: true; type: AlgorithmManifest["type"]; days: Prediction["days"] }
+  | { ok: false; error: AlgorithmError };
 
 export interface AlgorithmInput {
   cycles: readonly Cycle[];

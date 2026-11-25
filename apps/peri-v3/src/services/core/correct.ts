@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import type { ModifyOperation } from "./types";
+import type { PredictionCorrector } from "./types";
 
 const dayOf = (date: string): Temporal.PlainDate => {
   return Temporal.Instant.from(date).toZonedDateTimeISO("UTC").toPlainDate();
@@ -10,11 +10,14 @@ const dayOf = (date: string): Temporal.PlainDate => {
  * of 5 days, for example. If the user logged 3 days, the 2 predicted days
  * after them are wrong and are removed
  */
-export const trimToLoggedPeriod: ModifyOperation = (data) => {
-  const { menstruation } = data.predictions;
-  const last = data.cycles.at(-1);
+export const trimToLoggedPeriod: PredictionCorrector = (
+  predictions,
+  cycles,
+) => {
+  const { menstruation } = predictions;
+  const last = cycles.at(-1);
   if (!menstruation || !last) {
-    return data;
+    return predictions;
   }
   const predicted = new Set(
     menstruation.days.map((item) => {
@@ -31,22 +34,18 @@ export const trimToLoggedPeriod: ModifyOperation = (data) => {
   const days = menstruation.days.filter((item) => {
     return !extra.has(dayOf(item.date).toString());
   });
-  return {
-    ...data,
-    predictions: {
-      ...data.predictions,
-      menstruation: { ...menstruation, days },
-    },
-  };
+  return { ...predictions, menstruation: { ...menstruation, days } };
 };
 
 /**
  * Ovulation is not predicted on a day of a predicted period, the period wins
  */
-export const dropOvulationInPeriod: ModifyOperation = (data) => {
-  const { menstruation, ovulation } = data.predictions;
+export const removeOvulationOnPeriodDays: PredictionCorrector = (
+  predictions,
+) => {
+  const { menstruation, ovulation } = predictions;
   if (!ovulation) {
-    return data;
+    return predictions;
   }
   const period = new Set(
     (menstruation?.days ?? []).map((item) => {
@@ -56,8 +55,5 @@ export const dropOvulationInPeriod: ModifyOperation = (data) => {
   const days = ovulation.days.filter((item) => {
     return !period.has(dayOf(item.date).toString());
   });
-  return {
-    ...data,
-    predictions: { ...data.predictions, ovulation: { ...ovulation, days } },
-  };
+  return { ...predictions, ovulation: { ...ovulation, days } };
 };

@@ -109,7 +109,7 @@ describe("algorithms service", () => {
         error: { code: "invalid_manifest" },
       });
       expect(store.get().algorithms).toEqual([]);
-      expect(await service.run("a")).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         error: { code: "unknown_algorithm" },
       });
     });
@@ -156,6 +156,25 @@ describe("algorithms service", () => {
     });
   });
 
+  describe("register with a new type", () => {
+    it("drops the predictions made for the old type", async () => {
+      const { store, service } = await setup();
+      await service.register(internal("a"), entry());
+      await store.update((config) => {
+        return {
+          ...config,
+          predictions: { menstruation: { algorithm_id: "a", days: [] } },
+        };
+      });
+
+      await service.register(internal("a", "ovulation"), entry(), {
+        replace: true,
+      });
+
+      expect(store.get().predictions).toEqual({});
+    });
+  });
+
   describe("unregister", () => {
     it("rejects an unknown id", async () => {
       const { service } = await setup();
@@ -174,7 +193,7 @@ describe("algorithms service", () => {
 
       expect(res).toEqual({ ok: true });
       expect(store.get().algorithms).toEqual([]);
-      expect(await service.run("a")).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         error: { code: "unknown_algorithm" },
       });
     });
@@ -183,7 +202,6 @@ describe("algorithms service", () => {
       const { store, service } = await setup();
       await service.register(internal("a"), entry());
       await service.register(internal("b", "ovulation"), entry());
-      await service.run("a");
       await store.update((config) => {
         return {
           ...config,
@@ -222,11 +240,11 @@ describe("algorithms service", () => {
     });
   });
 
-  describe("dryRun", () => {
+  describe("run", () => {
     it("rejects an unknown id", async () => {
       const { service } = await setup();
 
-      expect(await service.dryRun("a", [])).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         ok: false,
         error: { code: "unknown_algorithm" },
       });
@@ -238,9 +256,9 @@ describe("algorithms service", () => {
       const algorithm = entry({ days });
       await service.register(internal("a"), algorithm);
 
-      const res = await service.dryRun("a", [closedCycle]);
+      const res = await service.run("a", [closedCycle]);
 
-      expect(res).toEqual({ ok: true, days });
+      expect(res).toEqual({ ok: true, type: "menstruation", days });
       expect(algorithm.run).toHaveBeenCalledWith({ cycles: [closedCycle] });
     });
 
@@ -252,7 +270,7 @@ describe("algorithms service", () => {
       );
       const before = store.get();
 
-      await service.dryRun("a", [closedCycle]);
+      await service.run("a", [closedCycle]);
 
       expect(store.get()).toEqual(before);
     });
@@ -265,162 +283,20 @@ describe("algorithms service", () => {
         },
       });
 
-      expect(await service.dryRun("a", [])).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         ok: false,
         error: { code: "run_failed" },
       });
     });
 
-    it("returns invalid_output for a wrong output", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), {
-        run: () => ({ days: 1 }) as unknown as AlgorithmOutput,
-      });
-
-      expect(await service.dryRun("a", [])).toMatchObject({
-        ok: false,
-        error: { code: "invalid_output" },
-      });
-    });
-  });
-
-  describe("run", () => {
-    it("rejects an unknown id", async () => {
-      const { service } = await setup();
-
-      expect(await service.run("a")).toMatchObject({
-        ok: false,
-        error: { code: "unknown_algorithm" },
-      });
-    });
-
-    it("passes the current cycles to the algorithm", async () => {
-      const { service } = await setup();
-      const algorithm = entry();
-      await service.register(internal("a"), algorithm);
-
-      await service.run("a");
-
-      expect(algorithm.run).toHaveBeenCalledTimes(1);
-      expect(algorithm.run).toHaveBeenCalledWith({
-        cycles: [closedCycle, openCycle],
-      });
-    });
-
-    it("stores the output with the algorithm id", async () => {
-      const { store, service } = await setup();
-      const days = [day("2025-06-28T00:00:00.000Z")];
-      await service.register(internal("a"), entry({ days }));
-
-      const res = await service.run("a");
-
-      expect(res).toEqual({ ok: true });
-      expect(store.get().predictions).toEqual({
-        menstruation: { algorithm_id: "a", days },
-      });
-    });
-
     it("supports an async algorithm", async () => {
-      const { store, service } = await setup();
+      const { service } = await setup();
       const days = [day("2025-06-28T00:00:00.000Z")];
       await service.register(internal("a"), {
         run: () => Promise.resolve({ days }),
       });
 
-      expect(await service.run("a")).toEqual({ ok: true });
-      expect(store.get().predictions.menstruation?.days).toEqual(days);
-    });
-
-    it("replaces earlier predictions of the algorithm", async () => {
-      const { store, service } = await setup();
-      let output: AlgorithmOutput = {
-        days: [day("2025-06-28T00:00:00.000Z")],
-      };
-      await service.register(internal("a"), { run: () => output });
-      await service.run("a");
-
-      output = {
-        days: [day("2025-07-26T00:00:00.000Z")],
-      };
-      await service.run("a");
-
-      expect(store.get().predictions).toEqual({
-        menstruation: {
-          algorithm_id: "a",
-          days: [day("2025-07-26T00:00:00.000Z")],
-        },
-      });
-    });
-
-    it("stores the output under the prediction type of the manifest", async () => {
-      const { store, service } = await setup();
-      const days = [day("2025-07-10T00:00:00.000Z")];
-      await service.register(internal("a", "ovulation"), entry({ days }));
-
-      await service.run("a");
-
-      expect(store.get().predictions).toEqual({
-        ovulation: { algorithm_id: "a", days },
-      });
-    });
-
-    it("moves the prediction when a new manifest changes the type", async () => {
-      const { store, service } = await setup();
-      await service.register(internal("a"), entry());
-      await service.run("a");
-
-      await service.register(internal("a", "ovulation"), entry(), {
-        replace: true,
-      });
-      await service.run("a");
-
-      expect(Object.keys(store.get().predictions)).toEqual(["ovulation"]);
-    });
-
-    it("keeps the predictions of other algorithms", async () => {
-      const { store, service } = await setup();
-      await service.register(
-        internal("a"),
-        entry({
-          days: [day("2025-06-28T00:00:00.000Z")],
-        }),
-      );
-      await service.register(
-        internal("b", "ovulation"),
-        entry({ days: [day("2025-07-10T00:00:00.000Z")] }),
-      );
-
-      await service.run("a");
-      await service.run("b");
-
-      expect(store.get().predictions.menstruation?.algorithm_id).toBe("a");
-      expect(store.get().predictions.ovulation?.algorithm_id).toBe("b");
-    });
-
-    it("bumps the store revision once per run", async () => {
-      const { store, service } = await setup();
-      await service.register(internal("a"), entry({ days: [] }));
-      const before = store.get().revision;
-
-      await service.run("a");
-
-      expect(store.get().revision).toBe(before + 1);
-    });
-
-    it("returns run_failed when the algorithm throws", async () => {
-      const { store, service } = await setup();
-      await service.register(internal("a"), {
-        run: () => {
-          throw new Error("boom");
-        },
-      });
-      const before = store.get();
-
-      const res = await service.run("a");
-
-      expect(res).toMatchObject({ ok: false, error: { code: "run_failed" } });
-      expect(res.ok === false && res.error.message).toContain("boom");
-      expect(store.get()).toEqual(before);
+      expect(await service.run("a", [])).toMatchObject({ ok: true, days });
     });
 
     it("returns run_failed when the algorithm rejects", async () => {
@@ -429,7 +305,7 @@ describe("algorithms service", () => {
         run: () => Promise.reject(new Error("late boom")),
       });
 
-      expect(await service.run("a")).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         ok: false,
         error: { code: "run_failed" },
       });
@@ -445,49 +321,15 @@ describe("algorithms service", () => {
       ["a non-string date", { days: [{ date: 1 }] }],
       ["the old map of types", { menstruation: [], ovulation: [] }],
     ])("returns invalid_output for %s", async (_name, output) => {
-      const { store, service } = await setup();
+      const { service } = await setup();
       await service.register(internal("a"), {
         run: () => output as unknown as AlgorithmOutput,
       });
-      const before = store.get();
 
-      const res = await service.run("a");
-
-      expect(res).toMatchObject({
+      expect(await service.run("a", [])).toMatchObject({
         ok: false,
         error: { code: "invalid_output" },
       });
-      expect(store.get()).toEqual(before);
-    });
-
-    it("returns invalid_output when the store rejects the dates", async () => {
-      const { store, service } = await setup();
-      await service.register(internal("a"), entry({ days: [day("x")] }));
-      const before = store.get();
-
-      const res = await service.run("a");
-
-      expect(res).toMatchObject({
-        ok: false,
-        error: { code: "invalid_output" },
-      });
-      expect(store.get()).toEqual(before);
-    });
-
-    it("keeps the old predictions when a new output is rejected", async () => {
-      const { store, service } = await setup();
-      let output: AlgorithmOutput = {
-        days: [day("2025-06-28T00:00:00.000Z")],
-      };
-      await service.register(internal("a"), { run: () => output });
-      await service.run("a");
-
-      output = { days: [day("bad")] };
-      await service.run("a");
-
-      expect(store.get().predictions.menstruation?.days).toEqual([
-        day("2025-06-28T00:00:00.000Z"),
-      ]);
     });
   });
 });
