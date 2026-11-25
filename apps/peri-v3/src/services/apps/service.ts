@@ -5,6 +5,10 @@ import type { AppData, AppEntry, AppOperationResult } from "./types";
 
 class UnknownAppError extends Error {}
 
+/**
+ * Keeps the components of the apps, and their manifests and data in the
+ * store
+ */
 export class Service {
   #store: StoreService;
   #apps: Map<string, AppEntry>;
@@ -14,6 +18,10 @@ export class Service {
     this.#apps = new Map();
   }
 
+  /**
+   * Attaches the component and stores the manifest, data stored before is
+   * kept. An id registered before in this session needs `replace`
+   */
   async register(
     manifest: AppManifest,
     entry: AppEntry,
@@ -67,6 +75,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Removes the app, its manifest and its data */
   async unregister(id: string): Promise<AppOperationResult> {
     const known =
       this.#apps.has(id) ||
@@ -102,10 +111,12 @@ export class Service {
     return { ok: true };
   }
 
+  /** The component of an app, undefined when it is not registered */
   get(id: string): AppEntry | undefined {
     return this.#apps.get(id);
   }
 
+  /** The stored data of an app */
   getData(id: string): AppData | undefined {
     const app = this.#store.get().apps.find((a) => {
       return a.manifest.id === id;
@@ -113,6 +124,7 @@ export class Service {
     return app?.data;
   }
 
+  /** Changes the stored data of an app */
   async update(
     id: string,
     change: (data: AppData) => AppData,

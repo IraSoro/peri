@@ -19,9 +19,7 @@ export interface CoreData {
   active_algorithms?: Record<string, string>;
 }
 
-export interface ModifyData {
-  cycles: ConfigV2["cycles"];
-  predictions: ConfigV2["predictions"];
-}
-
-export type ModifyOperation = (data: ModifyData) => ModifyData;
+export type PredictionCorrector = (
+  predictions: ConfigV2["predictions"],
+  cycles: ConfigV2["cycles"],
+) => ConfigV2["predictions"];

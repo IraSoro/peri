@@ -10,6 +10,7 @@ import { initDefaults, initEmptyConfig, v1ToV2 } from "./migrate";
 import { validateConfigV2 } from "@repo/config-schema/validate-config-v2";
 import { Stub } from "./backends/stub";
 
+/** The single place the config is kept. Every saved config is valid */
 export class Service {
   #backend: StoreBackend;
   #config: ConfigV2;
@@ -28,10 +29,12 @@ export class Service {
     this.#migrations = migrations;
   }
 
+  /** A copy of the config, changing it does not change the store */
   get(): ConfigV2 {
     return structuredClone(this.#config);
   }
 
+  /** Reads the config from the backend, migrates and validates it */
   async load(): Promise<StoreOperationResult> {
     let data = await this.#backend.read();
     for (const m of this.#migrations) {
@@ -75,6 +78,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Calls the listener after every save, returns the function that stops it */
   subscribe(l: StoreListener) {
     this.#listeners.add(l);
     return () => {
@@ -82,6 +86,10 @@ export class Service {
     };
   }
 
+  /**
+   * Changes the config and saves it when it is still valid. Updates run one
+   * after another
+   */
   update(change: (config: ConfigV2) => ConfigV2) {
     const run = this.#queue.then(() =>
       this.#commit({
@@ -93,6 +101,7 @@ export class Service {
     return run;
   }
 
+  /** Validates, saves and tells the listeners */
   async #commit(next: unknown): Promise<StoreOperationResult> {
     const validated = validateConfigV2(next);
     if (!validated.ok) {

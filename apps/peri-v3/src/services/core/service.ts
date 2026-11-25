@@ -9,16 +9,20 @@ import type { Service as StoreService } from "@/services/store/service";
 import type {
   AlgorithmManifest,
   AppManifest,
+  ConfigV2,
 } from "@repo/config-schema/config-v2.schema";
 import type {
   CoreData,
   CoreOperationResult,
   PredictionType,
-  ModifyData,
-  ModifyOperation,
+  PredictionCorrector,
 } from "./types";
-import { trimToLoggedPeriod, dropOvulationInPeriod } from "./modify";
+import { trimToLoggedPeriod, removeOvulationOnPeriodDays } from "./correct";
 
+/**
+ * Ties the other services together: registers algorithms and apps, keeps
+ * the chosen algorithms and recalculates the predictions
+ */
 export class Service {
   #store: StoreService;
   #algorithms: AlgorithmsService;
@@ -26,7 +30,7 @@ export class Service {
   #queue: Promise<unknown>;
   #cyclesSnapshot: string;
   #unsubscribe: (() => void) | undefined;
-  #predictionModifiers: ModifyOperation[];
+  #predictionCorrectors: PredictionCorrector[];
 
   constructor(
     store: StoreService,
@@ -39,9 +43,16 @@ export class Service {
     this.#queue = Promise.resolve();
     this.#cyclesSnapshot = "";
     this.#unsubscribe = undefined;
-    this.#predictionModifiers = [trimToLoggedPeriod, dropOvulationInPeriod];
+    this.#predictionCorrectors = [
+      trimToLoggedPeriod,
+      removeOvulationOnPeriodDays,
+    ];
   }
 
+  /**
+   * Calculates the predictions, then again on every change of the cycles.
+   * Does nothing when already started
+   */
   async start(): Promise<CoreOperationResult> {
     if (this.#unsubscribe) {
       return { ok: true };
@@ -60,11 +71,16 @@ export class Service {
     return this.#recompute();
   }
 
+  /** Stops watching the cycles */
   stop() {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
   }
 
+  /**
+   * Attaches the code of an algorithm and stores its manifest. The
+   * predictions are recalculated when the algorithm is an active one
+   */
   async registerAlgorithm(
     manifest: AlgorithmManifest,
     entry: AlgorithmEntry,
@@ -107,6 +123,7 @@ export class Service {
     return active ? this.#recompute() : { ok: true };
   }
 
+  /** Removes an algorithm with its predictions, it is no longer active */
   async unregisterAlgorithm(id: string): Promise<CoreOperationResult> {
     const res = await this.#algorithms.unregister(id);
     if (!res.ok) {
@@ -136,6 +153,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Attaches the component of an app and stores its manifest */
   async registerApp(
     manifest: AppManifest,
     entry: AppEntry,
@@ -151,6 +169,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Removes an app with its data */
   async unregisterApp(id: string): Promise<CoreOperationResult> {
     const res = await this.#apps.unregister(id);
     if (!res.ok) {
@@ -162,11 +181,13 @@ export class Service {
     return { ok: true };
   }
 
+  /** The id of the algorithm chosen for a prediction type */
   getActiveAlgorithm(type: PredictionType): string | undefined {
     const data: CoreData = this.#store.get().core.data;
     return data.active_algorithms?.[type];
   }
 
+  /** Chooses the algorithm for a prediction type and recalculates */
   async setActiveAlgorithm(
     type: PredictionType,
     algorithmId: string,
@@ -219,71 +240,84 @@ export class Service {
     return this.#recompute();
   }
 
+  /** Recalculates and saves the predictions. The result is the first failure */
   #recompute(): Promise<CoreOperationResult> {
+    // Waits for its turn, runs never overlap
     const run = this.#queue.then(async (): Promise<CoreOperationResult> => {
       const snapshot = this.#store.get();
-      const data: CoreData = snapshot.core.data;
-      const ids = new Set(Object.values(data.active_algorithms ?? {}));
-      let result: CoreOperationResult = { ok: true };
-      // The new predictions are kept here and checked before anything is
-      // saved. An algorithm that failed keeps its old predictions
-      let predictions = snapshot.predictions;
-      for (const id of ids) {
-        // The default config stores the manifest before the code registers.
-        // Registering recomputes predictions
-        if (!this.#algorithms.isRegistered(id)) {
-          continue;
-        }
-        const type = snapshot.algorithms.find((a) => {
-          return a.manifest.id === id;
-        })?.manifest.type;
-        const made = await this.#algorithms.dryRun(id, snapshot.cycles);
-        if (!made.ok || type === undefined) {
-          if (result.ok) {
-            result = {
-              ok: false,
-              error: {
-                code: "algorithm_failed",
-                message: made.ok
-                  ? `algorithm "${id}" is not registered`
-                  : made.error.message,
-              },
-            };
-          }
-          continue;
-        }
-        predictions = {
-          ...Object.fromEntries(
-            Object.entries(predictions).filter(([, prediction]) => {
-              return prediction.algorithm_id !== id;
-            }),
-          ),
-          [type]: { algorithm_id: id, days: made.days },
-        };
-      }
-
-      // The predictions of different algorithms must agree with each other
-      // and with the logged cycles
-      let adjusted: ModifyData = { cycles: snapshot.cycles, predictions };
-      for (const modify of this.#predictionModifiers) {
-        adjusted = modify(adjusted);
-      }
-
-      const res = await this.#store.update((config) => {
-        return { ...config, predictions: adjusted.predictions };
-      });
-      if (!res.ok && result.ok) {
-        result = {
-          ok: false,
-          error: { code: "invalid_data", message: res.error.message },
-        };
-      }
-      return result;
+      const draft = await this.#runAlgorithms(snapshot);
+      const predictions = this.#correctPredictions(
+        snapshot.cycles,
+        draft.predictions,
+      );
+      const saved = await this.#save(predictions);
+      return draft.result.ok ? saved : draft.result;
     });
     this.#queue = run.catch(() => {
       return undefined;
     });
     return run;
+  }
+
+  /**
+   * New predictions of the active algorithms, nothing is saved. A failed
+   * algorithm keeps its old ones
+   */
+  async #runAlgorithms(snapshot: ConfigV2): Promise<{
+    predictions: ConfigV2["predictions"];
+    result: CoreOperationResult;
+  }> {
+    const data: CoreData = snapshot.core.data;
+    let predictions = snapshot.predictions;
+    let result: CoreOperationResult = { ok: true };
+    for (const id of new Set(Object.values(data.active_algorithms ?? {}))) {
+      // The default config stores the manifest before the code registers.
+      // Registering recomputes predictions
+      if (!this.#algorithms.isRegistered(id)) {
+        continue;
+      }
+      const output = await this.#algorithms.run(id, snapshot.cycles);
+      if (output.ok) {
+        predictions = {
+          ...predictions,
+          [output.type]: { algorithm_id: id, days: output.days },
+        };
+      } else if (result.ok) {
+        result = {
+          ok: false,
+          error: { code: "algorithm_failed", message: output.error.message },
+        };
+      }
+    }
+    return { predictions, result };
+  }
+
+  /** Makes the predictions agree with each other and with the logged cycles */
+  #correctPredictions(
+    cycles: ConfigV2["cycles"],
+    predictions: ConfigV2["predictions"],
+  ): ConfigV2["predictions"] {
+    let corrected = predictions;
+    for (const correct of this.#predictionCorrectors) {
+      corrected = correct(corrected, cycles);
+    }
+    return corrected;
+  }
+
+  /** Stores the predictions */
+  async #save(
+    predictions: ConfigV2["predictions"],
+  ): Promise<CoreOperationResult> {
+    const res = await this.#store.update((config) => {
+      return { ...config, predictions };
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: { code: "invalid_data", message: res.error.message },
+      };
+    }
+    return { ok: true };
   }
 }
 

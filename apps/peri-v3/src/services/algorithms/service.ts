@@ -2,18 +2,20 @@ import type {
   AlgorithmManifest,
   ConfigV2,
   Cycle,
-  Prediction,
 } from "@repo/config-schema/config-v2.schema";
 import { service as store } from "@/services/store/service";
 import type { Service as StoreService } from "@/services/store/service";
 import type {
-  AlgorithmDryRunResult,
+  AlgorithmRunResult,
   AlgorithmEntry,
-  AlgorithmError,
   AlgorithmOperationResult,
   AlgorithmOutput,
 } from "./types";
 
+/**
+ * Keeps the code of the algorithms and their manifests in the store, and
+ * runs them
+ */
 export class Service {
   #store: StoreService;
   #entries: Map<string, AlgorithmEntry>;
@@ -23,6 +25,10 @@ export class Service {
     this.#entries = new Map();
   }
 
+  /**
+   * Attaches the code and stores the manifest. An id registered before in
+   * this session needs `replace`
+   */
   async register(
     manifest: AlgorithmManifest,
     entry: AlgorithmEntry,
@@ -87,6 +93,7 @@ export class Service {
     return { ok: true };
   }
 
+  /** Removes the algorithm, its manifest and its predictions */
   async unregister(id: string): Promise<AlgorithmOperationResult> {
     const known =
       this.#entries.has(id) ||
@@ -123,47 +130,13 @@ export class Service {
     return { ok: true };
   }
 
+  /** Whether the code is attached, a stored manifest alone is not enough */
   isRegistered(id: string): boolean {
     return this.#entries.has(id);
   }
 
-  async run(id: string): Promise<AlgorithmOperationResult> {
-    const made = await this.#execute(id, this.#store.get().cycles);
-    if (!made.ok) {
-      return made;
-    }
-
-    const { type, days } = made;
-    const res = await this.#store.update((config) => {
-      const predictions = this.#omitPredictionsOf(config.predictions, id);
-      predictions[type] = { algorithm_id: id, days };
-      return { ...config, predictions };
-    });
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: { code: "invalid_output", message: res.error.message },
-      };
-    }
-
-    return { ok: true };
-  }
-
-  async dryRun(
-    id: string,
-    cycles: readonly Cycle[],
-  ): Promise<AlgorithmDryRunResult> {
-    const made = await this.#execute(id, cycles);
-    return made.ok ? { ok: true, days: made.days } : made;
-  }
-
-  async #execute(
-    id: string,
-    cycles: readonly Cycle[],
-  ): Promise<
-    | { ok: true; type: AlgorithmManifest["type"]; days: Prediction["days"] }
-    | { ok: false; error: AlgorithmError }
-  > {
+  /** The days the algorithm predicts for the cycles, nothing is saved */
+  async run(id: string, cycles: readonly Cycle[]): Promise<AlgorithmRunResult> {
     const entry = this.#entries.get(id);
     const manifest = this.#store.get().algorithms.find((a) => {
       return a.manifest.id === id;
