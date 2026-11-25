@@ -7,7 +7,7 @@ import { service as cycles } from "@/services/cycles/service";
 import { CycleInfoApp } from "./App";
 
 const iso = (date: Temporal.PlainDate) => {
-  return `${date.toString()}T00:00:00.000Z`;
+  return new Date(`${date.toString()}T12:00:00`).toISOString();
 };
 
 function view() {
@@ -21,7 +21,7 @@ function view() {
 }
 
 async function log(...daysAgo: number[]) {
-  const today = Temporal.Now.plainDateISO("UTC");
+  const today = Temporal.Now.plainDateISO();
   await act(async () => {
     await cycles.update(() => {
       return daysAgo.map((days) => {

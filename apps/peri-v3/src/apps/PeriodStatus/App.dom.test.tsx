@@ -24,19 +24,23 @@ beforeAll(async () => {
   await cycles.update(() => {
     return [
       {
-        start_date: `${Temporal.Now.plainDateISO("UTC").toString()}T00:00:00.000Z`,
+        start_date: new Date(
+          `${Temporal.Now.plainDateISO().toString()}T12:00:00`,
+        ).toISOString(),
         period_length: 5,
       },
     ];
   });
-  const today = Temporal.Now.plainDateISO("UTC");
+  const today = Temporal.Now.plainDateISO();
   await store.update((config) => {
     return {
       ...config,
       predictions: {
         menstruation: {
           algorithm_id: "a",
-          days: [{ date: `${today.toString()}T00:00:00.000Z` }],
+          days: [
+            { date: new Date(`${today.toString()}T12:00:00`).toISOString() },
+          ],
         },
       },
     };

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 import { useShowFooterLoader } from "@/lib/host/hooks";
 import { useAlert, useCycles } from "@/lib/sdk/app/hooks";
-import { toLocalDate, toLocalMidnight } from "@/lib/sdk/calculations/dates";
+import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
 import {
   containsDay,
   markDay,
@@ -117,12 +117,12 @@ export const useCalendarEdit = () => {
     const res = await updateCycles(() => {
       return next.map((period) => {
         // NOTE: A period that was not touched keeps its stored timestamp, a
-        // new one is saved as the moment its local day begins
+        // new one gets the current moment when it starts today, else local noon
         const logged = cycles.find((cycle) => {
           return toLocalDate(cycle.start_date).equals(period.start);
         });
         return {
-          start_date: logged?.start_date ?? toLocalMidnight(period.start),
+          start_date: logged?.start_date ?? toTimestamp(period.start),
           period_length: period.length,
         };
       });

@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { service as cycles } from "@/services/cycles/service";
-import { formatInstant } from "@/lib/utils/dates";
+import { toTimestamp } from "@/lib/utils/dates";
 import type { Phase } from "@/lib/sdk/types";
 
 const PERIOD_LENGTH = 5;
@@ -91,10 +91,7 @@ if (periodIn !== null) {
   sinceStart = daysSinceStart[seed];
 }
 if (sinceStart !== null) {
-  const last = Temporal.Now.plainDateISO("UTC").subtract({ days: sinceStart });
-  const start = (date: Temporal.PlainDate) => {
-    return formatInstant(date.toZonedDateTime("UTC").toInstant());
-  };
+  const last = Temporal.Now.plainDateISO().subtract({ days: sinceStart });
   let date = last;
   const rows = [{ date, period: PERIOD_LENGTH }];
   for (const { length, period } of history) {
@@ -103,7 +100,7 @@ if (sinceStart !== null) {
   }
   const res = await cycles.update(() => {
     return rows.map((row) => {
-      return { start_date: start(row.date), period_length: row.period };
+      return { start_date: toTimestamp(row.date), period_length: row.period };
     });
   });
   console.info(

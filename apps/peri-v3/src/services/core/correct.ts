@@ -1,9 +1,5 @@
-import { Temporal } from "temporal-polyfill";
+import { toUtcDate } from "@/lib/utils/dates";
 import type { PredictionCorrector } from "./types";
-
-const dayOf = (date: string): Temporal.PlainDate => {
-  return Temporal.Instant.from(date).toZonedDateTimeISO("UTC").toPlainDate();
-};
 
 /**
  * The algorithm predicts the last logged period too, with a typical length
@@ -21,18 +17,18 @@ export const trimToLoggedPeriod: PredictionCorrector = (
   }
   const predicted = new Set(
     menstruation.days.map((item) => {
-      return dayOf(item.date).toString();
+      return toUtcDate(item.date).toString();
     }),
   );
   // The predicted days that follow the logged ones without a gap
   const extra = new Set<string>();
-  let day = dayOf(last.start_date).add({ days: last.period_length });
+  let day = toUtcDate(last.start_date).add({ days: last.period_length });
   while (predicted.has(day.toString())) {
     extra.add(day.toString());
     day = day.add({ days: 1 });
   }
   const days = menstruation.days.filter((item) => {
-    return !extra.has(dayOf(item.date).toString());
+    return !extra.has(toUtcDate(item.date).toString());
   });
   return { ...predictions, menstruation: { ...menstruation, days } };
 };
@@ -49,11 +45,11 @@ export const removeOvulationOnPeriodDays: PredictionCorrector = (
   }
   const period = new Set(
     (menstruation?.days ?? []).map((item) => {
-      return dayOf(item.date).toString();
+      return toUtcDate(item.date).toString();
     }),
   );
   const days = ovulation.days.filter((item) => {
-    return !period.has(dayOf(item.date).toString());
+    return !period.has(toUtcDate(item.date).toString());
   });
   return { ...predictions, ovulation: { ...ovulation, days } };
 };

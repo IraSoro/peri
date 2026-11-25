@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Temporal } from "temporal-polyfill";
 import { usePredictions } from "@/lib/sdk/app/hooks";
-import { toLocalDate } from "@/lib/sdk/calculations/dates";
+import { toLocalDate } from "@/lib/utils/dates";
 import type { Period } from "../periods";
 
 export const useCalendarModifiers = (periods: Period[], editing: boolean) => {

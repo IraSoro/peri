@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import type { Phase } from "../types";
-import { toPlainDate } from "./dates";
+import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
 import type {
   ConfigV2,
   Cycle,
@@ -11,7 +11,7 @@ import type {
 const dateSet = (days: PredictionDay[] | undefined): Set<string> => {
   return new Set(
     (days ?? []).map((day) => {
-      return toPlainDate(day.date).toString();
+      return toLocalDate(day.date).toString();
     }),
   );
 };
@@ -22,7 +22,7 @@ const offsets = (
   today: Temporal.PlainDate,
 ): number[] => {
   return (days ?? []).map((day) => {
-    return today.until(toPlainDate(day.date), { largestUnit: "days" }).days;
+    return today.until(toLocalDate(day.date), { largestUnit: "days" }).days;
   });
 };
 
@@ -52,10 +52,10 @@ const dayOfPeriod = (offsets: number[]): number | undefined => {
   return number;
 };
 
-/** The UTC date the latest logged cycle started on, undefined without cycles */
+/** The local date the latest logged cycle started on, undefined without cycles */
 const lastStart = (cycles: Cycle[]): Temporal.PlainDate | undefined => {
   const last = cycles.at(-1);
-  return last ? toPlainDate(last.start_date) : undefined;
+  return last ? toLocalDate(last.start_date) : undefined;
 };
 
 /**
@@ -92,7 +92,7 @@ const nextStart = (
 const daysLate = (
   days: PredictionDay[] | undefined,
   cycles: Cycle[],
-  today: Temporal.PlainDate = Temporal.Now.plainDateISO("UTC"),
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(),
 ): number | undefined => {
   const last = lastStart(cycles);
   if (!last) {
@@ -118,7 +118,7 @@ export const phasesOfCycle = (
   length: number,
   ovulationDays: PredictionDay[] | undefined,
 ): Phase[] => {
-  const start = toPlainDate(cycle.start_date);
+  const start = toLocalDate(cycle.start_date);
   const ovulation = dateSet(ovulationDays);
   const first = [...ovulation].sort()[0];
   return Array.from({ length }, (_, index): Phase => {
@@ -163,7 +163,7 @@ export const phasesByDay = (
 export const daysLeftInPhase = (
   predictions: ConfigV2["predictions"],
   cycles: Cycle[],
-  today: Temporal.PlainDate = Temporal.Now.plainDateISO("UTC"),
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(),
 ): number | undefined => {
   const start = lastStart(cycles);
   if (!start) {
@@ -194,7 +194,7 @@ export const daysUntilPhase = (
   predictions: ConfigV2["predictions"],
   cycles: Cycle[],
   phase: Phase,
-  today: Temporal.PlainDate = Temporal.Now.plainDateISO("UTC"),
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(),
 ): number | undefined => {
   const start = lastStart(cycles);
   const last = cycles.at(-1);
@@ -218,10 +218,10 @@ export const daysUntilPhase = (
     return undefined;
   }
   const upcoming = phasesOfCycle(
-    { ...last, start_date: `${next.toString()}T00:00:00.000Z` },
+    { ...last, start_date: toTimestamp(next) },
     next.until(after, { largestUnit: "days" }).days,
     (predictions.ovulation?.days ?? []).filter((day) => {
-      const date = toPlainDate(day.date);
+      const date = toLocalDate(day.date);
       return (
         Temporal.PlainDate.compare(date, next) >= 0 &&
         Temporal.PlainDate.compare(date, after) < 0
@@ -252,7 +252,7 @@ export type PeriodStatus = {
 export const periodStatus = (
   predictions: ConfigV2["predictions"],
   cycles: Cycle[],
-  today: Temporal.PlainDate = Temporal.Now.plainDateISO("UTC"),
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(),
 ): PeriodStatus => {
   const menstruation = offsets(predictions.menstruation?.days, today);
   const ovulation = offsets(predictions.ovulation?.days, today);

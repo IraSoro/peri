@@ -5,7 +5,7 @@ import { cycleStats, dayOfCycle, historyAt, pastPhasesByDay } from "./cycles";
 
 const cycle = (periodLength: number, cycleLength: number | null): Cycle => {
   return {
-    start_date: "2025-01-01T00:00:00.000Z",
+    start_date: new Date("2025-01-01T12:00:00").toISOString(),
     end_date: null,
     period_length: periodLength,
     cycle_length: cycleLength,
@@ -52,7 +52,7 @@ describe("dayOfCycle", () => {
 describe("pastPhasesByDay", () => {
   // Jan 5 to Jan 8, the window of a 20 day cycle that started on Jan 1
   const ovulation = ["05", "06", "07", "08"].map((day) => {
-    return { date: `2025-01-${day}T00:00:00.000Z` };
+    return { date: new Date(`2025-01-${day}T12:00:00`).toISOString() };
   });
 
   it("is empty for the open cycle", () => {
@@ -78,9 +78,18 @@ describe("pastPhasesByDay", () => {
 });
 
 describe("historyAt", () => {
-  const older = { ...cycle(5, 28), start_date: "2024-12-04T00:00:00.000Z" };
-  const target = { ...cycle(5, 28), end_date: "2025-01-29T00:00:00.000Z" };
-  const newer = { ...cycle(5, null), start_date: "2025-01-29T00:00:00.000Z" };
+  const older = {
+    ...cycle(5, 28),
+    start_date: new Date("2024-12-04T12:00:00").toISOString(),
+  };
+  const target = {
+    ...cycle(5, 28),
+    end_date: new Date("2025-01-29T12:00:00").toISOString(),
+  };
+  const newer = {
+    ...cycle(5, null),
+    start_date: new Date("2025-01-29T12:00:00").toISOString(),
+  };
 
   it("keeps the earlier cycles and opens the cycle itself", () => {
     expect(historyAt([older, target, newer], target)).toEqual([

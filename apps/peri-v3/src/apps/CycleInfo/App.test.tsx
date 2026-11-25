@@ -19,7 +19,7 @@ function html(): string {
 }
 
 const iso = (date: Temporal.PlainDate) => {
-  return `${date.toString()}T00:00:00.000Z`;
+  return new Date(`${date.toString()}T12:00:00`).toISOString();
 };
 
 beforeAll(async () => {
@@ -54,7 +54,7 @@ describe("CycleInfoApp", () => {
   });
 
   it("shows the day of the cycle and the lengths of logged cycles", async () => {
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await cycles.update(() => {
       return [
         { start_date: iso(today.subtract({ days: 30 })), period_length: 4 },
@@ -71,7 +71,7 @@ describe("CycleInfoApp", () => {
   });
 
   it("lists the phases of the cycle days that have passed", async () => {
-    const today = Temporal.Now.plainDateISO("UTC");
+    const today = Temporal.Now.plainDateISO();
     await cycles.update(() => {
       return [
         { start_date: iso(today.subtract({ days: 4 })), period_length: 3 },

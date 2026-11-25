@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AlertProvider, useAlertsContext } from "@/components/layouts/Alerts";
 import { FooterProvider } from "@/components/layouts/Footer";
 import { AppContext } from "@/lib/sdk/app/context";
-import { toLocalDate, toLocalMidnight } from "@/lib/sdk/calculations/dates";
+import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
 import { service as cycles } from "@/services/cycles/service";
 import { containsDay } from "../periods";
 import { useCalendarEdit } from "./useCalendarEdit";
@@ -109,7 +109,7 @@ describe("useCalendarEdit", () => {
     await cycles.update(() => {
       return [
         {
-          start_date: toLocalMidnight(day("2025-03-10")),
+          start_date: toTimestamp(day("2025-03-10")),
           period_length: 5,
         },
       ];
