@@ -1,15 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { useShowFooterLoader } from "@/lib/host/hooks";
-import { useAlert, useCycles } from "@/lib/sdk/app/hooks";
-import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
-import {
-  containsDay,
-  markDay,
-  tapDay,
-  unmarkDay,
-  type Period,
-} from "../periods";
+import { useCycles } from "@/lib/sdk/cycles/hooks";
+import { useAlert, useShowFooterLoader } from "@/lib/host/hooks";
+import { toLocalDate } from "@/lib/utils/dates";
+import type { Period } from "@/lib/sdk/cycles/types";
+import { isMarked, markDay, toggleDay, unmarkDay } from "../domain/periods";
 
 type PaintMode = "add" | "remove";
 
@@ -30,10 +25,7 @@ export const useCalendarEdit = () => {
 
   const periods = useMemo(() => {
     return cycles.map((cycle) => {
-      return {
-        start: toLocalDate(cycle.start_date),
-        length: cycle.period_length,
-      };
+      return { start: cycle.start, length: cycle.periodLength };
     });
   }, [cycles]);
 
@@ -68,7 +60,7 @@ export const useCalendarEdit = () => {
     if (draft === null) {
       return;
     }
-    change(tapDay(draft, toLocalDate(date)));
+    change(toggleDay(draft, toLocalDate(date)));
   };
 
   // A hold in view mode starts editing
@@ -85,7 +77,7 @@ export const useCalendarEdit = () => {
       return null;
     }
     const day = toLocalDate(date);
-    const mode = containsDay(draft, day) ? "remove" : "add";
+    const mode = isMarked(draft, day) ? "remove" : "add";
     strokeBase.current = draft;
     change(mode === "add" ? markDay(draft, day) : unmarkDay(draft, day));
     return mode;
@@ -115,17 +107,7 @@ export const useCalendarEdit = () => {
   const persist = async (next: Period[]) => {
     setSaving(true);
     const res = await updateCycles(() => {
-      return next.map((period) => {
-        // NOTE: A period that was not touched keeps its stored timestamp, a
-        // new one gets the current moment when it starts today, else local noon
-        const logged = cycles.find((cycle) => {
-          return toLocalDate(cycle.start_date).equals(period.start);
-        });
-        return {
-          start_date: logged?.start_date ?? toTimestamp(period.start),
-          period_length: period.length,
-        };
-      });
+      return next;
     });
     setSaving(false);
     if (!res.ok) {

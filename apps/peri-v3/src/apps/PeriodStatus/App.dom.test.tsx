@@ -2,7 +2,7 @@
 import { Temporal } from "temporal-polyfill";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { AppContext } from "@/lib/sdk/app/context";
+import { AppContext } from "@/lib/sdk/shared/AppContext";
 import { service as store } from "@/services/store/service";
 import { service as cycles } from "@/services/cycles/service";
 import { service as algorithms } from "@/services/algorithms/service";

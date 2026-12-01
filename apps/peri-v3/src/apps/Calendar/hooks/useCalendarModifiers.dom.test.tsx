@@ -5,10 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCalendarModifiers } from "./useCalendarModifiers";
 
 const predictions = vi.hoisted(() => {
-  return { current: {} };
+  return {
+    current: { menstruation: [] as unknown[], ovulation: [] as unknown[] },
+  };
 });
 
-vi.mock("@/lib/sdk/app/hooks", () => {
+vi.mock("@/lib/sdk/predictions/hooks", () => {
   return {
     usePredictions: () => {
       return predictions.current;
@@ -18,11 +20,10 @@ vi.mock("@/lib/sdk/app/hooks", () => {
 
 const today = Temporal.Now.plainDateISO();
 
-/** The days from `start`, as the prediction days of the algorithm */
+/** `length` predicted days from `offset` days after today */
 const run = (offset: number, length: number) => {
   return Array.from({ length }, (_, index) => {
-    const day = today.add({ days: offset + index });
-    return { date: new Date(`${day.toString()}T12:00:00`).toISOString() };
+    return today.add({ days: offset + index });
   });
 };
 
@@ -32,7 +33,7 @@ const at = (offset: number) => {
 };
 
 afterEach(() => {
-  predictions.current = {};
+  predictions.current = { menstruation: [], ovulation: [] };
 });
 
 describe("useCalendarModifiers", () => {
@@ -40,8 +41,8 @@ describe("useCalendarModifiers", () => {
     // A wrong mark 40 days ago left predictions for 12 days ago and for next
     // month
     predictions.current = {
-      menstruation: { days: [...run(-40, 5), ...run(-12, 5), ...run(16, 5)] },
-      ovulation: { days: [...run(-20, 3), ...run(5, 3)] },
+      menstruation: [...run(-40, 5), ...run(-12, 5), ...run(16, 5)],
+      ovulation: [...run(-20, 3), ...run(5, 3)],
     };
     const { result } = renderHook(() => {
       return useCalendarModifiers(

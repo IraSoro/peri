@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppContext } from "@/lib/sdk/app/context";
-import { NoDataError } from "@/lib/sdk/app/errors";
+import { AppContext } from "@/lib/sdk/shared/AppContext";
+import { NoDataError } from "@/lib/sdk/apps/errors";
 import { service as cycles } from "@/services/cycles/service";
 import { PhaseInfoApp } from "./App";
 

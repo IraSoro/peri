@@ -1,7 +1,7 @@
 import { median as esMedian } from "es-toolkit/math";
 import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
-import { defineInternalAlgorithm } from "@/lib/sdk/algorithm/api";
+import { defineInternalAlgorithm } from "@/lib/sdk/algorithms/api";
 import { formatInstant } from "@/lib/utils/dates";
 import type {
   AlgorithmInput,

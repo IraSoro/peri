@@ -1,7 +1,21 @@
 import { useEffect, useId } from "react";
+import { useAlertsContext } from "@/components/layouts/Alerts";
+import type { AlertInput } from "@/components/layouts/Alerts";
 import { useFooterContext } from "@/components/layouts/Footer";
 import { useHeaderContext } from "@/components/layouts/Header";
 import { usePagerContext } from "@/components/layouts/PagerProvider";
+
+/**
+ * Shows an alert at the bottom of the app, `show` returns an id for `dismiss`.
+ * An alert without actions closes by itself after a few seconds
+ */
+export function useAlert(): {
+  show: (alert: AlertInput) => number;
+  dismiss: (id: number) => void;
+} {
+  const { showAlert, dismissAlert } = useAlertsContext();
+  return { show: showAlert, dismiss: dismissAlert };
+}
 
 /** Shows the footer loader with `message` while `show` is true and the component is mounted */
 export function useShowFooterLoader(show: boolean, message: string) {

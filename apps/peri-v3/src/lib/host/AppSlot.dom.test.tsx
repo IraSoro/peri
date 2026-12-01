@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
 import { service as apps } from "@/services/apps/service";
 import { service as cycles } from "@/services/cycles/service";
-import { useCycles } from "@/lib/sdk/app/hooks";
-import { NoDataError } from "@/lib/sdk/app/errors";
+import { useCycles } from "@/lib/sdk/cycles/hooks";
+import { NoDataError } from "@/lib/sdk/apps/errors";
 import { AlertProvider, AlertStack } from "@/components/layouts/Alerts";
 import { AppSlot } from "./AppSlot";
 

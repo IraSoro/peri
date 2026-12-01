@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { AlertProvider, AlertStack } from "@/components/layouts/Alerts";
 import { FooterProvider, useFooterContext } from "@/components/layouts/Footer";
 import { HeaderProvider, useHeaderContext } from "@/components/layouts/Header";
 import {
@@ -9,7 +10,11 @@ import {
   PagerViewport,
 } from "@/components/layouts/PagerProvider";
 import { DuplicatePagerViewportError } from "@/components/layouts/errors";
-import { useHideHeaderMenuButton, useShowFooterLoader } from "./hooks";
+import {
+  useAlert,
+  useHideHeaderMenuButton,
+  useShowFooterLoader,
+} from "./hooks";
 
 // jsdom has none of these, embla needs them to start
 beforeAll(() => {
@@ -27,6 +32,28 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+});
+
+describe("useAlert", () => {
+  it("shows an alert", () => {
+    let show: ReturnType<typeof useAlert>["show"] | undefined;
+    const Alerter = () => {
+      show = useAlert().show;
+      return null;
+    };
+    render(
+      <AlertProvider>
+        <Alerter />
+        <AlertStack />
+      </AlertProvider>,
+    );
+
+    act(() => {
+      show?.({ type: "info", title: "Hello", message: "Text" });
+    });
+
+    expect(document.body.textContent).toContain("Hello");
+  });
 });
 
 describe("useShowFooterLoader", () => {

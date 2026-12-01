@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/Dialog";
 import { IconButton } from "@/components/ui/IconButton";
 import { Typography } from "@/components/ui/Typography";
-import { WEEK_STARTS, useWeekStart } from "../settings";
+import { WEEK_STARTS, useSettings } from "../settings";
 
 const VIEW_HELP = [
   {
@@ -77,7 +77,7 @@ const CalendarHelp = ({ editing }: { editing: boolean }) => {
 };
 
 const CalendarSettings = () => {
-  const [weekStart, setWeekStart] = useWeekStart();
+  const [settings, updateSettings] = useSettings();
   return (
     <Dialog>
       <DialogTrigger
@@ -99,10 +99,14 @@ const CalendarSettings = () => {
                 <Button
                   key={start.value}
                   size="sm"
-                  variant={start.value === weekStart ? "contained" : "outlined"}
-                  aria-pressed={start.value === weekStart}
+                  variant={
+                    start.value === settings.weekStartsOn
+                      ? "contained"
+                      : "outlined"
+                  }
+                  aria-pressed={start.value === settings.weekStartsOn}
                   onClick={() => {
-                    setWeekStart(start.value);
+                    updateSettings({ weekStartsOn: start.value });
                   }}
                 >
                   {start.label}
