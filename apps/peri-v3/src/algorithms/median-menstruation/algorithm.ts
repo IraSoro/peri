@@ -2,7 +2,7 @@ import { median as esMedian } from "es-toolkit/math";
 import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
 import { defineInternalAlgorithm } from "@/lib/sdk/algorithms/api";
-import { formatInstant } from "@/lib/utils/dates";
+import { instantToTimestamp } from "@/lib/utils/dates";
 import type {
   AlgorithmInput,
   AlgorithmOutput,
@@ -59,7 +59,7 @@ export function run(input: AlgorithmInput): AlgorithmOutput {
     const start = lastStart.add({ days: i * cycleLength });
     for (let day = 0; day < periodLength; day++) {
       days.push({
-        date: formatInstant(start.add({ days: day }).toInstant()),
+        date: instantToTimestamp(start.add({ days: day }).toInstant()),
       });
     }
   }

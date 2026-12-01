@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toLocalDate, toTimestamp, toUtcDate } from "./dates";
+import { toLocalDate, localDateToTimestamp, toUtcDate } from "./dates";
 
 describe("toUtcDate and toLocalDate", () => {
   afterEach(() => {
@@ -16,7 +16,7 @@ describe("toUtcDate and toLocalDate", () => {
   });
 });
 
-describe("toTimestamp", () => {
+describe("localDateToTimestamp", () => {
   const day = (iso: string) => {
     return Temporal.PlainDate.from(iso);
   };
@@ -32,15 +32,21 @@ describe("toTimestamp", () => {
   it("is the current moment for today", () => {
     const before = Date.now();
 
-    const saved = new Date(toTimestamp(Temporal.Now.plainDateISO())).getTime();
+    const saved = new Date(
+      localDateToTimestamp(Temporal.Now.plainDateISO()),
+    ).getTime();
 
     expect(saved).toBeGreaterThanOrEqual(before);
     expect(saved).toBeLessThanOrEqual(Date.now());
   });
 
   it("is local noon for another day, in summer and in winter", () => {
-    expect(toTimestamp(day("2025-10-01"))).toBe("2025-10-01T10:00:00.000Z");
-    expect(toTimestamp(day("2025-11-01"))).toBe("2025-11-01T11:00:00.000Z");
+    expect(localDateToTimestamp(day("2025-10-01"))).toBe(
+      "2025-10-01T10:00:00.000Z",
+    );
+    expect(localDateToTimestamp(day("2025-11-01"))).toBe(
+      "2025-11-01T11:00:00.000Z",
+    );
   });
 });
 

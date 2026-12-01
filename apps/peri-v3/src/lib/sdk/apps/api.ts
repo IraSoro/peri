@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import { formatInstant } from "@/lib/utils/dates";
+import { instantToTimestamp } from "@/lib/utils/dates";
 import { service as core } from "@/services/core/service";
 import type { Service as CoreService } from "@/services/core/service";
 import type { CoreOperationResult } from "@/services/core/types";
@@ -51,7 +51,7 @@ export function createAppApi(
       {
         ...manifest,
         source: "community",
-        installed_at: formatInstant(Temporal.Now.instant()),
+        installed_at: instantToTimestamp(Temporal.Now.instant()),
       },
       app,
     );

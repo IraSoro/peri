@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import { daysBetween, toIsoDate } from "@/lib/utils/dates";
+import { utcDaysBetween, normalizeTimestamp } from "@/lib/utils/dates";
 import type { CycleInput, ValidateOperation } from "./types";
 
 export const isList: ValidateOperation = (data: unknown) => {
@@ -21,8 +21,8 @@ export const isList: ValidateOperation = (data: unknown) => {
 export const hasValidDates: ValidateOperation = (data: unknown) => {
   const cycles: CycleInput[] = [];
   for (const item of data as CycleInput[]) {
-    const startDate = toIsoDate(item.start_date);
-    if (startDate === null) {
+    const startTimestamp = normalizeTimestamp(item.start_date);
+    if (startTimestamp === null) {
       return {
         ok: false,
         error: {
@@ -31,7 +31,7 @@ export const hasValidDates: ValidateOperation = (data: unknown) => {
         },
       };
     }
-    cycles.push({ ...item, start_date: startDate });
+    cycles.push({ ...item, start_date: startTimestamp });
   }
   return { ok: true, data: cycles };
 };
@@ -77,7 +77,7 @@ export const hasNoOverlappingPeriods: ValidateOperation = (data: unknown) => {
     if (!following) {
       break;
     }
-    const gap = daysBetween(item.start_date, following.start_date);
+    const gap = utcDaysBetween(item.start_date, following.start_date);
     if (item.period_length > gap) {
       return {
         ok: false,
