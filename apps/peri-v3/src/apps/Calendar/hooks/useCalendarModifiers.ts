@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { Temporal } from "temporal-polyfill";
-import { usePredictions } from "@/lib/sdk/predictions/hooks";
 import { toLocalDate } from "@/lib/utils/dates";
 import type { Period } from "@/lib/sdk/cycles/types";
+import { useCalendarPredictions } from "./useCalendarPredictions";
 
 export const useCalendarModifiers = (periods: Period[], editing: boolean) => {
-  const predictions = usePredictions();
+  const predictions = useCalendarPredictions();
 
   return useMemo(() => {
     const logged = new Set(
