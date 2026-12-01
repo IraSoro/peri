@@ -62,7 +62,7 @@ export const PhaseBadge = ({
                 ? "any time soon"
                 : `in ${days(daysUntilNextPhase)}`
           }
-          color={daysUntilNextPhase === undefined ? "delayed" : phase}
+          color={phase}
         />
         <Typography size={1} color="secondary">
           {daysUntilNextPhase === undefined
