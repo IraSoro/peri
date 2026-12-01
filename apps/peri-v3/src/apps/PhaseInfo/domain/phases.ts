@@ -20,7 +20,8 @@ export const daysLate = (
 
 /**
  * How many days the phase of today lasts, today included, so 1 on its last
- * day. Undefined when today is outside of the current cycle, for example when
+ * day. 0 when the predicted period is due today and not logged yet. Undefined
+ * when today is outside of the current cycle in another way, for example when
  * the period is late
  */
 export const daysLeftInPhase = (
@@ -35,7 +36,7 @@ export const daysLeftInPhase = (
   const index = daysBetween(last.start, today);
   const phase = phases[index];
   if (phase === undefined) {
-    return undefined;
+    return phases.length > 0 && index === phases.length ? 0 : undefined;
   }
   let end = index;
   while (phases[end + 1] === phase) {
@@ -47,12 +48,12 @@ export const daysLeftInPhase = (
 /**
  * How many days until the phase starts, 1 for tomorrow. A phase that is not
  * ahead in the current cycle starts in the next one, which is taken to have
- * the same phases. When the period is late the next cycle is moved to start
- * today. Undefined when there is nothing to count from or the cycle has no
- * such phase
+ * the same phases. When the predicted period is due today the next cycle
+ * starts today. When it is late only the menstrual phase is known, it can
+ * start any day, so 0. The other phases can't be predicted until the period
+ * is logged. Undefined when there is nothing to count from or the cycle has
+ * no such phase
  */
-// TODO: rethink in the UI what this screen shows for a late period, the next
-// cycle is only guessed from the current one
 export const daysUntilPhase = (
   cycles: Cycle[],
   phases: Phase[],
@@ -68,9 +69,11 @@ export const daysUntilPhase = (
   if (index < 0 || first === -1) {
     return undefined;
   }
-  // The predicted period has not been logged, the next cycle starts today
-  if (index >= phases.length) {
+  if (index === phases.length) {
     return first;
+  }
+  if (index > phases.length) {
+    return phase === "menstrual" ? 0 : undefined;
   }
   const ahead = phases.indexOf(phase, index + 1);
   return ahead !== -1 ? ahead - index : phases.length + first - index;

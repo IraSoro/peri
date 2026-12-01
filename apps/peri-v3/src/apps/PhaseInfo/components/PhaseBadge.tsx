@@ -59,7 +59,7 @@ export const PhaseBadge = ({
             daysUntilNextPhase === undefined
               ? "will be estimated"
               : daysUntilNextPhase === 0
-                ? "any day now"
+                ? "any time soon"
                 : `in ${days(daysUntilNextPhase)}`
           }
           color={daysUntilNextPhase === undefined ? "delayed" : phase}
@@ -73,10 +73,29 @@ export const PhaseBadge = ({
     );
   }
   if (daysLeftInPhase !== undefined) {
-    return <Badge text={`${days(daysLeftInPhase)} left`} color={phase} />;
+    // 0 days left: the period is due today and not logged yet
+    return (
+      <Badge
+        text={
+          daysLeftInPhase === 0
+            ? "ends any time soon"
+            : `${days(daysLeftInPhase)} left`
+        }
+        color={phase}
+      />
+    );
   }
   if (daysUntilNextPhase !== undefined) {
-    return <Badge text={`in ${days(daysUntilNextPhase)}`} color={phase} />;
+    return (
+      <Badge
+        text={
+          daysUntilNextPhase === 0
+            ? "any time soon"
+            : `in ${days(daysUntilNextPhase)}`
+        }
+        color={phase}
+      />
+    );
   }
   return null;
 };
