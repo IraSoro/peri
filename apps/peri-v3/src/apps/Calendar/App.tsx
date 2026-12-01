@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { LazyMount } from "@/components/ui/LazyMount";
 import { Button } from "@/components/ui/Button";
-import { defineInternalApp } from "@/lib/sdk/app/api";
+import { defineInternalApp } from "@/lib/sdk/apps/api";
 import { toLocalDate } from "@/lib/utils/dates";
 import { CalendarFooter } from "./components/CalendarFooter";
 import { CalendarHeader } from "./components/CalendarHeader";
@@ -15,13 +15,13 @@ import { useMonthCarousel } from "./hooks/useMonthCarousel";
 import { usePeriodStart } from "./hooks/usePeriodStart";
 import { useStroke } from "./hooks/useStroke";
 import { manifest } from "./manifest";
-import { useWeekStart } from "./settings";
+import { useSettings } from "./settings";
 
 export const CalendarApp = () => {
   const [holding, setHolding] = useState(false);
 
   const direction = useDirection();
-  const [weekStart] = useWeekStart();
+  const [settings] = useSettings();
   const editor = useCalendarEdit();
   const modifiers = useCalendarModifiers(editor.periods, editor.editing);
   const carousel = useMonthCarousel(direction === "rtl" ? "rtl" : "ltr");
@@ -55,7 +55,7 @@ export const CalendarApp = () => {
         <CalendarHeader
           dir={direction}
           month={carousel.months[carousel.activeIndex]}
-          weekStartsOn={weekStart}
+          weekStartsOn={settings.weekStartsOn}
           canScrollPrev={carousel.canScrollPrev}
           canScrollNext={carousel.canScrollNext}
           onScrollPrev={carousel.scrollPrev}
@@ -78,7 +78,7 @@ export const CalendarApp = () => {
                       <CalendarSlide
                         month={month}
                         modifiers={modifiers}
-                        weekStartsOn={weekStart}
+                        weekStartsOn={settings.weekStartsOn}
                         onDayClick={editor.tap}
                         onDayHold={onDayHold}
                         onDayHoldChange={setHolding}
@@ -96,7 +96,7 @@ export const CalendarApp = () => {
           canUndo={editor.canUndo}
           onUndo={editor.undo}
           onMarkToday={() => {
-            void editor.markToday(periodStart.predictedLength());
+            void editor.markToday(periodStart.predictedLength);
           }}
           onToday={carousel.goToToday}
           canMarkToday={periodStart.canMarkToday}

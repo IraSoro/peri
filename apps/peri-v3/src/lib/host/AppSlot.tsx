@@ -3,12 +3,11 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Button } from "@/components/ui/Button";
 import { useAlertsContext } from "@/components/layouts/Alerts";
 import { Typography } from "@/components/ui/Typography";
-import { useStoreSelector } from "@/lib/hooks/useStoreSelector";
-import { AppContext } from "@/lib/sdk/app/context";
+import { useStoreSelector } from "@/lib/sdk/shared/useStoreSelector";
+import { AppContext } from "@/lib/sdk/shared/AppContext";
 import { service as apps } from "@/services/apps/service";
-import { NoDataError, PermissionError } from "@/lib/sdk/app/errors";
+import { NoDataError, PermissionError } from "@/lib/sdk/apps/errors";
 
-/** What to paste to the developers: the app, the message and the stack */
 const describe = (id: string, error: unknown): string => {
   const message =
     error instanceof PermissionError

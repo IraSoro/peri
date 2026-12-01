@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AlertProvider } from "@/components/layouts/Alerts";
-import { AppContext } from "@/lib/sdk/app/context";
+import { AppContext } from "@/lib/sdk/shared/AppContext";
 import { service as store } from "@/services/store/service";
-import { useWeekStart } from "./settings";
+import { useSettings } from "./settings";
 
 const manifest = {
   manifest_version: 1 as const,
@@ -39,33 +39,33 @@ afterEach(async () => {
   });
 });
 
-describe("useWeekStart", () => {
+describe("useSettings", () => {
   it("is Sunday when nothing is stored", async () => {
     await setData({});
-    const { result } = renderHook(() => useWeekStart(), { wrapper });
-    expect(result.current[0]).toBe(0);
+    const { result } = renderHook(() => useSettings(), { wrapper });
+    expect(result.current[0].weekStartsOn).toBe(0);
   });
 
   it("reads the stored week start", async () => {
     await setData({ week_starts_on: 1 });
-    const { result } = renderHook(() => useWeekStart(), { wrapper });
-    expect(result.current[0]).toBe(1);
+    const { result } = renderHook(() => useSettings(), { wrapper });
+    expect(result.current[0].weekStartsOn).toBe(1);
   });
 
   it("falls back to Sunday for a value that is not a week start", async () => {
     await setData({ week_starts_on: "monday" });
-    const { result } = renderHook(() => useWeekStart(), { wrapper });
-    expect(result.current[0]).toBe(0);
+    const { result } = renderHook(() => useSettings(), { wrapper });
+    expect(result.current[0].weekStartsOn).toBe(0);
   });
 
   it("stores a new week start and keeps the other data", async () => {
     await setData({ other: true });
-    const { result } = renderHook(() => useWeekStart(), { wrapper });
+    const { result } = renderHook(() => useSettings(), { wrapper });
     await act(async () => {
-      result.current[1](6);
+      result.current[1]({ weekStartsOn: 6 });
       await Promise.resolve();
     });
-    expect(result.current[0]).toBe(6);
+    expect(result.current[0].weekStartsOn).toBe(6);
     expect(store.get().apps[0].data).toEqual({
       other: true,
       week_starts_on: 6,

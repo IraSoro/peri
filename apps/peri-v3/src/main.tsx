@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/tailwind.css";
-import { NoDataError } from "@/lib/sdk/app/errors";
+import { NoDataError } from "@/lib/sdk/apps/errors";
 
 async function bootstrap() {
   const start = performance.now();

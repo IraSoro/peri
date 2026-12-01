@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import { service as cycles } from "@/services/cycles/service";
 import { toTimestamp } from "@/lib/utils/dates";
-import type { Phase } from "@/lib/sdk/types";
+import type { Phase } from "@/lib/sdk/predictions/types";
 
 const PERIOD_LENGTH = 5;
 

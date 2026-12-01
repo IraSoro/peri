@@ -5,10 +5,10 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AlertProvider, useAlertsContext } from "@/components/layouts/Alerts";
 import { FooterProvider } from "@/components/layouts/Footer";
-import { AppContext } from "@/lib/sdk/app/context";
+import { AppContext } from "@/lib/sdk/shared/AppContext";
 import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
 import { service as cycles } from "@/services/cycles/service";
-import { containsDay } from "../periods";
+import { isMarked } from "../domain/periods";
 import { useCalendarEdit } from "./useCalendarEdit";
 
 const wrapper = ({ children }: { children: ReactNode }) => {
@@ -61,7 +61,7 @@ describe("useCalendarEdit", () => {
     act(() => {
       result.current.tap(date("2025-03-10"));
     });
-    expect(containsDay(result.current.periods, day("2025-03-10"))).toBe(true);
+    expect(isMarked(result.current.periods, day("2025-03-10"))).toBe(true);
     expect(result.current.canUndo).toBe(true);
     act(() => {
       result.current.undo();
@@ -80,7 +80,7 @@ describe("useCalendarEdit", () => {
       result.current.paintTo(day("2025-03-11"), day("2025-03-15"), "add");
     });
     for (const iso of ["11", "12", "13", "14", "15"]) {
-      expect(containsDay(result.current.periods, day(`2025-03-${iso}`))).toBe(
+      expect(isMarked(result.current.periods, day(`2025-03-${iso}`))).toBe(
         true,
       );
     }
@@ -97,9 +97,9 @@ describe("useCalendarEdit", () => {
     act(() => {
       result.current.paintTo(day("2025-03-11"), day("2025-03-12"), "add");
     });
-    expect(containsDay(result.current.periods, day("2025-03-12"))).toBe(true);
+    expect(isMarked(result.current.periods, day("2025-03-12"))).toBe(true);
     for (const iso of ["13", "14", "15"]) {
-      expect(containsDay(result.current.periods, day(`2025-03-${iso}`))).toBe(
+      expect(isMarked(result.current.periods, day(`2025-03-${iso}`))).toBe(
         false,
       );
     }
@@ -123,14 +123,14 @@ describe("useCalendarEdit", () => {
     act(() => {
       result.current.paintTo(day("2025-03-12"), day("2025-03-14"), "remove");
     });
-    expect(containsDay(result.current.periods, day("2025-03-13"))).toBe(false);
-    expect(containsDay(result.current.periods, day("2025-03-14"))).toBe(false);
+    expect(isMarked(result.current.periods, day("2025-03-13"))).toBe(false);
+    expect(isMarked(result.current.periods, day("2025-03-14"))).toBe(false);
     act(() => {
       result.current.paintTo(day("2025-03-12"), day("2025-03-13"), "remove");
     });
-    expect(containsDay(result.current.periods, day("2025-03-13"))).toBe(false);
-    expect(containsDay(result.current.periods, day("2025-03-14"))).toBe(true);
-    expect(containsDay(result.current.periods, day("2025-03-11"))).toBe(true);
+    expect(isMarked(result.current.periods, day("2025-03-13"))).toBe(false);
+    expect(isMarked(result.current.periods, day("2025-03-14"))).toBe(true);
+    expect(isMarked(result.current.periods, day("2025-03-11"))).toBe(true);
   });
 
   it("undoes a whole stroke in one step", () => {
