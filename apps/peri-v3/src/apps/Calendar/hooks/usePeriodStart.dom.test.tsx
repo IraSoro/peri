@@ -17,7 +17,7 @@ vi.mock("@/lib/sdk/predictions/hooks", () => {
         ovulation: [],
       };
     },
-    useNextPeriodStart: () => {
+    useExpectedPeriodStart: () => {
       return today.subtract({ days: 12 });
     },
   };

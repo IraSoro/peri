@@ -11,7 +11,7 @@ import { useCycles } from "@/lib/sdk/cycles/hooks";
 import {
   useCurrentPhase,
   useCyclePhases,
-  useNextPeriodStart,
+  useExpectedPeriodStart,
 } from "@/lib/sdk/predictions/hooks";
 import type { Cycle } from "@/lib/sdk/cycles/types";
 import type { Phase } from "@/lib/sdk/predictions/types";
@@ -36,7 +36,7 @@ export const PhaseInfoApp = () => {
 };
 
 const PhaseInfo = ({ cycles, phase }: { cycles: Cycle[]; phase: Phase }) => {
-  const next = useNextPeriodStart();
+  const next = useExpectedPeriodStart();
   const phases = useCyclePhases();
   const today = Temporal.Now.plainDateISO();
   const late = daysLate(next, today);
