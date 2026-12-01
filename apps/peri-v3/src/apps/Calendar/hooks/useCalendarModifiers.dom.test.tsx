@@ -10,10 +10,17 @@ const predictions = vi.hoisted(() => {
   };
 });
 
+const expected = vi.hoisted(() => {
+  return { current: undefined as Temporal.PlainDate | undefined };
+});
+
 vi.mock("@/lib/sdk/predictions/hooks", () => {
   return {
     usePredictions: () => {
       return predictions.current;
+    },
+    useNextPeriodStart: () => {
+      return expected.current;
     },
   };
 });
@@ -34,6 +41,7 @@ const at = (offset: number) => {
 
 afterEach(() => {
   predictions.current = { menstruation: [], ovulation: [] };
+  expected.current = undefined;
 });
 
 describe("useCalendarModifiers", () => {
@@ -56,5 +64,25 @@ describe("useCalendarModifiers", () => {
     expect(result.current.menstrual(at(16))).toBe(true);
     expect(result.current.ovulation(at(-20))).toBe(false);
     expect(result.current.ovulation(at(5))).toBe(true);
+  });
+
+  it("moves the predictions by the delay of a late period", () => {
+    predictions.current = {
+      menstruation: [...run(-12, 5), ...run(16, 5)],
+      ovulation: [...run(-2, 3)],
+    };
+    expected.current = today.subtract({ days: 12 });
+    const { result } = renderHook(() => {
+      return useCalendarModifiers(
+        [{ start: today.subtract({ days: 40 }), length: 5 }],
+        false,
+      );
+    });
+
+    expect(result.current.menstrual(at(0))).toBe(true);
+    expect(result.current.menstrual(at(4))).toBe(true);
+    expect(result.current.menstrual(at(5))).toBe(false);
+    expect(result.current.menstrual(at(28))).toBe(true);
+    expect(result.current.ovulation(at(0))).toBe(false);
   });
 });

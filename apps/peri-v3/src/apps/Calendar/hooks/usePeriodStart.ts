@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
-import { usePredictions } from "@/lib/sdk/predictions/hooks";
 import type { Period } from "@/lib/sdk/cycles/types";
 import { isMarked } from "../domain/periods";
+import { useCalendarPredictions } from "./useCalendarPredictions";
 
 // How many days before a predicted period it can already be marked as started
 const EARLY_DAYS = 2;
@@ -46,7 +46,7 @@ const periodLengthToLog = (
  * that period has in the prediction
  */
 export const usePeriodStart = (periods: Period[], editing: boolean) => {
-  const { menstruation } = usePredictions();
+  const { menstruation } = useCalendarPredictions();
   const today = Temporal.Now.plainDateISO();
   const length = periodLengthToLog(menstruation, today);
   const canMarkToday =
