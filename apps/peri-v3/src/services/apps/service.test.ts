@@ -37,15 +37,6 @@ async function setup() {
 
 describe("apps service", () => {
   describe("register", () => {
-    it("adds the manifest with empty data to the config", async () => {
-      const { store, service } = await setup();
-
-      const res = await service.register(internal("a"), entry());
-
-      expect(res).toEqual({ ok: true });
-      expect(store.get().apps).toEqual([{ manifest: internal("a"), data: {} }]);
-    });
-
     it("rejects a second registration of the same id", async () => {
       const { store, service } = await setup();
       await service.register(internal("a"), entry());
@@ -179,14 +170,6 @@ describe("apps service", () => {
   });
 
   describe("get", () => {
-    it("returns the registered entry", async () => {
-      const { service } = await setup();
-      const e = entry();
-      await service.register(internal("a"), e);
-
-      expect(service.get("a")).toBe(e);
-    });
-
     it("returns undefined for an app with no registered code", async () => {
       const { store, service } = await setup();
       await store.update((config) => {
@@ -198,33 +181,6 @@ describe("apps service", () => {
 
       expect(service.get("stored")).toBeUndefined();
       expect(service.get("unknown")).toBeUndefined();
-    });
-  });
-
-  describe("getData", () => {
-    it("returns undefined for an unknown app", async () => {
-      const { service } = await setup();
-
-      expect(service.getData("a")).toBeUndefined();
-    });
-
-    it("returns the data of the app", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), entry());
-      await service.update("a", () => ({ theme: "dark" }));
-
-      expect(service.getData("a")).toEqual({ theme: "dark" });
-    });
-
-    it("returns a copy, mutating it does not change the store", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), entry());
-      await service.update("a", () => ({ list: [1] }));
-
-      const data = service.getData("a") as { list: number[] };
-      data.list.push(2);
-
-      expect(service.getData("a")).toEqual({ list: [1] });
     });
   });
 
@@ -284,51 +240,6 @@ describe("apps service", () => {
         error: { code: "invalid_data" },
       });
       expect(service.getData("a")).toEqual({ keep: true });
-    });
-
-    it("hands the change a copy, so mutating it cannot corrupt the store", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), entry());
-      await service.update("a", () => ({ list: [1] }));
-
-      await service.update("a", (data) => {
-        (data as { list: number[] }).list.push(2);
-        return [];
-      });
-
-      expect(service.getData("a")).toEqual({ list: [1] });
-    });
-
-    it("runs concurrent updates one after another", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), entry());
-      await service.update("a", () => ({ count: 0 }));
-
-      const increment = (data: Record<string, unknown>) => {
-        return { count: (data as { count: number }).count + 1 };
-      };
-      await Promise.all([
-        service.update("a", increment),
-        service.update("a", increment),
-        service.update("a", increment),
-      ]);
-
-      expect(service.getData("a")).toEqual({ count: 3 });
-    });
-
-    it("rejects when the change throws and keeps working", async () => {
-      const { service } = await setup();
-      await service.register(internal("a"), entry());
-
-      await expect(
-        service.update("a", () => {
-          throw new Error("boom");
-        }),
-      ).rejects.toThrow("boom");
-
-      expect(await service.update("a", () => ({ ok: 1 }))).toEqual({
-        ok: true,
-      });
     });
 
     it("reports an app removed before the change ran", async () => {

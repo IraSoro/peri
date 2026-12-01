@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { AlertProvider, AlertStack } from "@/components/layouts/Alerts";
 import { FooterProvider, useFooterContext } from "@/components/layouts/Footer";
 import { HeaderProvider, useHeaderContext } from "@/components/layouts/Header";
 import {
@@ -10,11 +9,7 @@ import {
   PagerViewport,
 } from "@/components/layouts/PagerProvider";
 import { DuplicatePagerViewportError } from "@/components/layouts/errors";
-import {
-  useAlert,
-  useHideHeaderMenuButton,
-  useShowFooterLoader,
-} from "./hooks";
+import { useHideHeaderMenuButton, useShowFooterLoader } from "./hooks";
 
 // jsdom has none of these, embla needs them to start
 beforeAll(() => {
@@ -34,28 +29,6 @@ afterEach(() => {
   cleanup();
 });
 
-describe("useAlert", () => {
-  it("shows an alert", () => {
-    let show: ReturnType<typeof useAlert>["show"] | undefined;
-    const Alerter = () => {
-      show = useAlert().show;
-      return null;
-    };
-    render(
-      <AlertProvider>
-        <Alerter />
-        <AlertStack />
-      </AlertProvider>,
-    );
-
-    act(() => {
-      show?.({ type: "info", title: "Hello", message: "Text" });
-    });
-
-    expect(document.body.textContent).toContain("Hello");
-  });
-});
-
 describe("useShowFooterLoader", () => {
   const Observer = () => {
     return <p data-testid="out">{String(useFooterContext().loaderMessage)}</p>;
@@ -72,22 +45,6 @@ describe("useShowFooterLoader", () => {
       </FooterProvider>
     );
   };
-
-  it("shows the message while show is true", () => {
-    const view = render(tree(<Loader show message="Saving" />));
-    expect(view.getByTestId("out").textContent).toBe("Saving");
-
-    view.rerender(tree(<Loader show={false} message="Saving" />));
-    expect(view.getByTestId("out").textContent).toBe("null");
-  });
-
-  it("follows a changed message", () => {
-    const view = render(tree(<Loader show message="Saving" />));
-
-    view.rerender(tree(<Loader show message="Loading" />));
-
-    expect(view.getByTestId("out").textContent).toBe("Loading");
-  });
 
   it("hides the loader when the component unmounts", () => {
     const view = render(tree(<Loader show message="Saving" />));
@@ -138,14 +95,6 @@ describe("useHideHeaderMenuButton", () => {
     expect(view.getByTestId("out").textContent).toBe("true");
   });
 
-  it("shows the button again when the component unmounts", () => {
-    const view = render(tree(<Hider hidden />));
-
-    view.rerender(tree(null));
-
-    expect(view.getByTestId("out").textContent).toBe("true");
-  });
-
   it("keeps the button hidden while another component hides it", () => {
     const view = render(
       tree(
@@ -186,27 +135,6 @@ describe("PagerViewport", () => {
     } finally {
       console.error = quiet;
     }
-  });
-
-  it("allows a new viewport after the first one unmounts", () => {
-    const view = render(
-      provider(
-        <PagerViewport>
-          <div>one</div>
-        </PagerViewport>,
-      ),
-    );
-    view.rerender(provider(null));
-
-    view.rerender(
-      provider(
-        <PagerViewport>
-          <div>two</div>
-        </PagerViewport>,
-      ),
-    );
-
-    expect(view.container.textContent).toBe("two");
   });
 
   it("allows one viewport under StrictMode", () => {

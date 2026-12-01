@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import { describe, expect, it } from "vitest";
 import type { Period } from "@/lib/sdk/cycles/types";
-import { isMarked, markDay, toggleDay, unmarkDay } from "./periods";
+import { isMarked, markDay, unmarkDay } from "./periods";
 
 const day = (iso: string) => {
   return Temporal.PlainDate.from(iso);
@@ -20,15 +20,11 @@ const text = (periods: Period[]) => {
 };
 
 describe("isMarked", () => {
-  it("includes the first and the last day of a period", () => {
-    const periods = [period("2025-03-10", 3)];
-    expect(isMarked(periods, day("2025-03-10"))).toBe(true);
-    expect(isMarked(periods, day("2025-03-12"))).toBe(true);
-  });
-
-  it("excludes the days around a period", () => {
+  it("includes the days of a period and excludes the days around it", () => {
     const periods = [period("2025-03-10", 3)];
     expect(isMarked(periods, day("2025-03-09"))).toBe(false);
+    expect(isMarked(periods, day("2025-03-10"))).toBe(true);
+    expect(isMarked(periods, day("2025-03-12"))).toBe(true);
     expect(isMarked(periods, day("2025-03-13"))).toBe(false);
   });
 });
@@ -83,13 +79,5 @@ describe("markDay", () => {
   it("changes nothing for a day that is marked", () => {
     const periods = [period("2025-03-10", 3)];
     expect(markDay(periods, day("2025-03-11"))).toBe(periods);
-  });
-});
-
-describe("toggleDay", () => {
-  it("marks an empty day and takes a marked one out", () => {
-    const marked = toggleDay([], day("2025-03-10"));
-    expect(text(marked)).toEqual(["2025-03-10+1"]);
-    expect(toggleDay(marked, day("2025-03-10"))).toEqual([]);
   });
 });

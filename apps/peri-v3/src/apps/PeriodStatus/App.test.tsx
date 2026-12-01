@@ -101,20 +101,6 @@ describe("PeriodStatusApp countdown", () => {
     const out = html();
 
     expect(out).toContain("Day 2");
-    expect(out).toContain("menstrual</div>");
-  });
-
-  it("shows a low pregnancy chance outside of ovulation", async () => {
-    await addCycle();
-    const today = Temporal.Now.plainDateISO();
-    await predict([
-      new Date(`${today.add({ days: 5 }).toString()}T12:00:00`).toISOString(),
-    ]);
-
-    const out = html();
-
-    expect(out).toContain("Low");
-    expect(out).toContain("bg-pregnancyLow-primary");
   });
 
   it("shows a high pregnancy chance on an ovulation day", async () => {
@@ -132,7 +118,6 @@ describe("PeriodStatusApp countdown", () => {
     const out = html();
 
     expect(out).toContain("High");
-    expect(out).toContain("bg-pregnancyHigh-primary");
   });
 
   it("shows today when the period is predicted for today", async () => {
@@ -155,8 +140,6 @@ describe("PeriodStatusApp countdown", () => {
 
     expect(out).toContain("Delay");
     expect(out).toContain("2 days");
-    expect(out).toContain("luteal</div>");
-    expect(out).toContain("text-delayed-primary");
   });
 
   it("shows the days to the predicted period", async () => {

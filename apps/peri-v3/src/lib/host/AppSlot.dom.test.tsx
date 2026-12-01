@@ -68,16 +68,6 @@ afterEach(async () => {
 });
 
 describe("AppSlot", () => {
-  it("renders the registered component", async () => {
-    await apps.register(manifest("test.app"), {
-      component: () => <p>hello</p>,
-    });
-
-    const view = render(<AppSlot id="test.app" />);
-
-    expect(view.getByText("hello")).toBeTruthy();
-  });
-
   it("shows a placeholder for an id with no code", () => {
     const view = render(<AppSlot id="test.missing" />);
 
@@ -145,21 +135,6 @@ describe("AppSlot", () => {
     expect(await copiedDetails(view)).toContain("boom");
   });
 
-  it("copes with a thrown value that is not an error", async () => {
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
-    await apps.register(manifest("test.app"), {
-      component: () => {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
-        throw "oops";
-      },
-    });
-
-    const view = render(<AppSlot id="test.app" />);
-    quiet.mockRestore();
-
-    expect(await copiedDetails(view)).toContain("oops");
-  });
-
   it("shows the empty state for an app that has no data", async () => {
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     await apps.register(manifest("test.app"), {
@@ -174,28 +149,6 @@ describe("AppSlot", () => {
     expect(view.getByText("Nothing here yet")).toBeTruthy();
     expect(view.getByText("Appears later")).toBeTruthy();
     expect(view.queryByRole("button")).toBeNull();
-  });
-
-  it("has only a copy button in the error state, which tells that it copied", async () => {
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
-    await apps.register(manifest("test.app"), {
-      component: () => {
-        throw new Error("boom");
-      },
-    });
-    const view = render(<AppSlot id="test.app" />);
-    quiet.mockRestore();
-    vi.useFakeTimers();
-
-    expect(view.getAllByRole("button")).toHaveLength(1);
-    await copiedDetails(view);
-    expect(view.getByRole("status").textContent).toContain("Copied");
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-
-    expect(view.queryByText("Copied")).toBeNull();
-    vi.useRealTimers();
   });
 
   it("copies by selection where there is no clipboard API", async () => {

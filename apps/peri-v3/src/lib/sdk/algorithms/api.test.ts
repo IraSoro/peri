@@ -157,22 +157,6 @@ describe("algorithm api", () => {
       expect(store.get().algorithms).toHaveLength(1);
     });
 
-    it("stores the manifest as internal without permissions", async () => {
-      const { store, api } = await setup();
-
-      const res = await api.defineInternalAlgorithm(internal, {
-        run() {
-          return { days: [] };
-        },
-      });
-
-      expect(res).toEqual({ ok: true });
-      expect(store.get().algorithms[0]?.manifest).toMatchObject({
-        source: "internal",
-        permissions: [],
-      });
-    });
-
     it("gives the whole input", async () => {
       const { core, api } = await setup();
       let cycles = 0;

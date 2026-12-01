@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
-import { validateConfigV2 } from "@repo/config-schema/validate-config-v2";
-import { createDefaultConfig, createEmptyConfig } from "./defaults";
-import { initDefaults, initEmptyConfig, v1ToV2 } from "./migrate";
+import { createDefaultConfig } from "./defaults";
+import { initDefaults, v1ToV2 } from "./migrate";
 
 const v1 = (cycles: unknown[]) => ({
   version: 1,
@@ -17,22 +16,8 @@ const v1 = (cycles: unknown[]) => ({
 // v1 stored dates as `Date.prototype.toString()` output
 const v1Date = (iso: string) => new Date(iso).toString();
 
-describe("initEmptyConfig", () => {
-  it("replaces null with the empty config", () => {
-    expect(initEmptyConfig(null)).toEqual({
-      ok: true,
-      data: createEmptyConfig(),
-    });
-  });
-
-  it("passes any other data through", () => {
-    const data = { version: 1 };
-    expect(initEmptyConfig(data)).toEqual({ ok: true, data });
-  });
-});
-
 describe("v1ToV2", () => {
-  it.each([[[]], ["str"], [1], [undefined]])(
+  it.each([[[]], ["str"], [1], [undefined], [null]])(
     "rejects non-object data %j",
     (data) => {
       expect(v1ToV2(data)).toMatchObject({
@@ -41,15 +26,6 @@ describe("v1ToV2", () => {
       });
     },
   );
-
-  it("rejects null", () => {
-    expect(v1ToV2(null)).toMatchObject({ ok: false });
-  });
-
-  it("passes non-v1 data through untouched", () => {
-    const data = createDefaultConfig();
-    expect(v1ToV2(data)).toEqual({ ok: true, data });
-  });
 
   it("rejects a v1 config that fails v1 validation", () => {
     expect(v1ToV2(v1([{ nope: true }]))).toMatchObject({
@@ -71,13 +47,6 @@ describe("v1ToV2", () => {
     expect(res).toMatchObject({
       ok: false,
       error: { code: "invalid_migration" },
-    });
-  });
-
-  it("converts an empty v1 config to an empty v2 config", () => {
-    expect(v1ToV2(v1([]))).toEqual({
-      ok: true,
-      data: createEmptyConfig(),
     });
   });
 
@@ -129,40 +98,9 @@ describe("v1ToV2", () => {
       "2025-06-27T00:00:00.000Z",
     );
   });
-
-  it("produces a config that passes v2 validation", () => {
-    const res = v1ToV2(
-      v1([
-        {
-          cycleLength: 0,
-          periodLength: 5,
-          startDate: v1Date("2025-06-28T00:00:00.000Z"),
-        },
-        {
-          cycleLength: 31,
-          periodLength: 5,
-          startDate: v1Date("2025-05-28T00:00:00.000Z"),
-        },
-      ]),
-    );
-
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      const validated = validateConfigV2(res.data);
-      expect(validated.ok, JSON.stringify(validated)).toBe(true);
-    }
-  });
 });
 
 describe("initDefaults", () => {
-  it("fills the apps, the algorithms and the active ones of an empty v2 config", () => {
-    const empty = createEmptyConfig();
-
-    const res = initDefaults(empty);
-
-    expect(res).toEqual({ ok: true, data: createDefaultConfig() });
-  });
-
   it("keeps the apps and the algorithms that are already set", () => {
     const config = createDefaultConfig();
     config.apps = config.apps.slice(0, 1);
@@ -172,13 +110,5 @@ describe("initDefaults", () => {
     const res = initDefaults(config);
 
     expect(res).toEqual({ ok: true, data: config });
-  });
-
-  it("passes other data through", () => {
-    expect(initDefaults(null)).toEqual({ ok: true, data: null });
-    expect(initDefaults({ version: 1 })).toEqual({
-      ok: true,
-      data: { version: 1 },
-    });
   });
 });

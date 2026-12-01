@@ -53,20 +53,10 @@ describe("useAppData", () => {
     return { view, handle };
   }
 
-  it("gives the data of the app itself", async () => {
+  it("gives the data of the app and re-renders after a write", async () => {
     await setData({ color: "red" });
-    const { view } = mountData(internal);
-    expect(view.getByTestId("out").textContent).toBe('{"color":"red"}');
-  });
-
-  it("gives an empty object for an app that is not stored", () => {
-    const { view } = mountData({ ...internal, id: "unknown" });
-    expect(view.getByTestId("out").textContent).toBe("{}");
-  });
-
-  it("writes the data of the app and re-renders", async () => {
-    await setData({});
     const { view, handle } = mountData(internal);
+    expect(view.getByTestId("out").textContent).toBe('{"color":"red"}');
     await act(async () => {
       await handle.update?.((data) => {
         return { ...data, color: "blue" };

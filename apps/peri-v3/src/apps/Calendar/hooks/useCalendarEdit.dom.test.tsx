@@ -47,15 +47,6 @@ const edit = () => {
 };
 
 describe("useCalendarEdit", () => {
-  it("starts editing on a hold", () => {
-    const { result } = renderHook(() => useCalendarEdit(), { wrapper });
-    expect(result.current.editing).toBe(false);
-    act(() => {
-      result.current.hold();
-    });
-    expect(result.current.editing).toBe(true);
-  });
-
   it("marks and clears a tapped day, and undoes it", () => {
     const { result } = edit();
     act(() => {

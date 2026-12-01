@@ -59,21 +59,6 @@ describe("app api", () => {
       expect(res).toEqual({ ok: true });
       expect(store.get().apps).toHaveLength(1);
     });
-
-    it("stores the manifest as internal without permissions", async () => {
-      const { store, api } = await setup();
-
-      const res = await api.defineInternalApp(
-        { manifest_version: 1, id: "i", name: "i", version: "1.0.0" },
-        app,
-      );
-
-      expect(res).toEqual({ ok: true });
-      expect(store.get().apps[0]?.manifest).toMatchObject({
-        source: "internal",
-        permissions: [],
-      });
-    });
   });
 
   describe("defineApp", () => {

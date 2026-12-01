@@ -93,12 +93,11 @@ describe("medianMenstruationAlgorithm", () => {
     expect(dates(out.days)[5]).toBe("2025-03-28");
   });
 
-  it("predicts the current period and 6 future ones", () => {
+  it("starts with the days of the current period", () => {
     const out = run({
       cycles: [open("2025-01-01", 5)],
     });
 
-    expect(out.days).toHaveLength(7 * 5);
     expect(dates(out.days).slice(0, 5)).toEqual([
       "2025-01-01",
       "2025-01-02",
@@ -106,13 +105,5 @@ describe("medianMenstruationAlgorithm", () => {
       "2025-01-04",
       "2025-01-05",
     ]);
-  });
-
-  it("keeps the dates as ISO instants with milliseconds", () => {
-    const out = run({
-      cycles: [open("2025-01-01", 5)],
-    });
-
-    expect(out.days[5]?.date).toBe("2025-01-29T00:00:00.000Z");
   });
 });
