@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useStoreSelector } from "@/lib/sdk/shared/useStoreSelector";
-import { toLocalDate, toTimestamp } from "@/lib/utils/dates";
+import { toLocalDate, localDateToTimestamp } from "@/lib/utils/dates";
 import { service as cycles } from "@/services/cycles/service";
 import type { CycleInput } from "@/services/cycles/types";
 import { InternalOnlyError } from "../apps/errors";
@@ -55,7 +55,7 @@ export function useCycles(): [Cycle[], UpdateCycles] {
           return toLocalPeriod(input).start.equals(period.start);
         });
         return {
-          start_date: logged?.start_date ?? toTimestamp(period.start),
+          start_date: logged?.start_date ?? localDateToTimestamp(period.start),
           period_length: period.length,
         };
       });

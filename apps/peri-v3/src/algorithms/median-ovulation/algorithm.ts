@@ -2,7 +2,7 @@ import { median as esMedian } from "es-toolkit/math";
 import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
 import { defineInternalAlgorithm } from "@/lib/sdk/algorithms/api";
-import { formatInstant } from "@/lib/utils/dates";
+import { instantToTimestamp } from "@/lib/utils/dates";
 import type {
   AlgorithmInput,
   AlgorithmOutput,
@@ -54,7 +54,9 @@ export function run(input: AlgorithmInput): AlgorithmOutput {
     const ovulationDay = start.add({ days: cycleLength - LUTEAL_PHASE_DAYS });
     for (const offset of OVULATION_WINDOW) {
       days.push({
-        date: formatInstant(ovulationDay.add({ days: offset }).toInstant()),
+        date: instantToTimestamp(
+          ovulationDay.add({ days: offset }).toInstant(),
+        ),
       });
     }
   }

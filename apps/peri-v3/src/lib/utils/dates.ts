@@ -1,80 +1,76 @@
 import { Temporal } from "temporal-polyfill";
 
-// The data holds UTC timestamps. Services count in UTC dates, the UI shows
-// local ones
-
 /**
- * `fractionalSecondDigits: 3` always prints milliseconds. By default
- * Temporal drops trailing zeros ("2025-01-01T00:00:00Z"), so the same
- * instant could be stored as two different strings. Fixed width matches the
- * schema fixtures: "2025-01-01T00:00:00.000Z"
+ * An instant is one exact moment, the same for everyone. This writes it as a
+ * timestamp, the text the data holds: "2025-01-01T22:00:00.000Z", where Z means
+ * UTC. It always has milliseconds, so equal moments give equal text
  */
-export function formatInstant(instant: Temporal.Instant): string {
+export function instantToTimestamp(instant: Temporal.Instant): string {
   return instant.toString({ fractionalSecondDigits: 3 });
 }
 
-/** The UTC date of a timestamp */
-export function toUtcDate(iso: string): Temporal.PlainDate {
-  return Temporal.Instant.from(iso).toZonedDateTimeISO("UTC").toPlainDate();
+/**
+ * The UTC date of a timestamp, its calendar day in UTC. Services count in
+ * these: "2025-01-01T22:00:00.000Z" is 2025-01-01
+ */
+export function toUtcDate(timestamp: string): Temporal.PlainDate {
+  return Temporal.Instant.from(timestamp)
+    .toZonedDateTimeISO("UTC")
+    .toPlainDate();
 }
 
 /**
- * The date in the time zone of the device, which is what the user sees: 22:00
- * UTC on Jan 1 is Jan 2 in UTC+2. Takes a timestamp of the data, or a JS Date
- * like a day of a date picker
+ * The local date of a timestamp or a JS Date, its calendar day on the device of
+ * the user. The UI shows these: 22:00 UTC on Jan 1 is Jan 1 in London and Jan 2
+ * in Dubai (UTC+4)
  */
 export function toLocalDate(value: string | Date): Temporal.PlainDate {
-  const iso = typeof value === "string" ? value : value.toISOString();
-  return Temporal.Instant.from(iso)
+  const timestamp = typeof value === "string" ? value : value.toISOString();
+  return Temporal.Instant.from(timestamp)
     .toZonedDateTimeISO(Temporal.Now.timeZoneId())
     .toPlainDate();
 }
 
 /**
- * The timestamp to save for a day the user marked. Today is the current
- * moment. For any other day the time is unknown, so it is local noon, which a
- * clock change or a short trip can't move to another date
+ * The timestamp to save for a day the user marked: the current moment for
+ * today, local noon for any other day. In Dubai (UTC+4) Jan 2 becomes
+ * "2025-01-02T08:00:00.000Z"
  */
-export function toTimestamp(date: Temporal.PlainDate): string {
+export function localDateToTimestamp(date: Temporal.PlainDate): string {
   if (date.equals(Temporal.Now.plainDateISO())) {
-    return formatInstant(Temporal.Now.instant());
+    return instantToTimestamp(Temporal.Now.instant());
   }
   const noon = date.toZonedDateTime({
     timeZone: Temporal.Now.timeZoneId(),
     plainTime: "12:00",
   });
-  return formatInstant(noon.toInstant());
+  return instantToTimestamp(noon.toInstant());
 }
 
 /**
- * The number of days from the UTC date of one timestamp to the UTC date of
- * another. The times of day don't count: June 1 20:00 to June 29 08:00 is 28
- * days, though only 27 and a half have passed
+ * The days between the UTC dates of two timestamps, the times of day don't
+ * count: June 1 20:00 to June 29 08:00 is 28 days
  */
-export function daysBetween(from: string, to: string): number {
+export function utcDaysBetween(from: string, to: string): number {
   return toUtcDate(from).until(toUtcDate(to), { largestUnit: "days" }).days;
 }
 
 /**
- * Accepts an instant or a plain date (taken as midnight UTC) and returns it
- * as an ISO instant with exactly 3 fractional digits, so equal dates always
- * give equal strings, e.g. "2025-01-01" -> "2025-01-01T00:00:00.000Z".
- * Returns null when the value is not a date
- *
- * `overflow: "reject"` makes a plain date with out-of-range fields, like
- * "2025-02-30", throw instead of being silently clamped to "2025-02-28".
- * An instant string is already strict, so it needs no such option
+ * A timestamp or a plain date (as midnight UTC) written as a timestamp, null
+ * when the value is not a date: "2025-01-01" becomes
+ * "2025-01-01T00:00:00.000Z"
  */
-export function toIsoDate(value: unknown): string | null {
+export function normalizeTimestamp(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
   }
   try {
-    return formatInstant(Temporal.Instant.from(value));
+    return instantToTimestamp(Temporal.Instant.from(value));
   } catch {
     try {
+      // "reject" fails on a day like 2025-02-30 instead of moving it to 02-28
       const date = Temporal.PlainDate.from(value, { overflow: "reject" });
-      return formatInstant(date.toZonedDateTime("UTC").toInstant());
+      return instantToTimestamp(date.toZonedDateTime("UTC").toInstant());
     } catch {
       return null;
     }

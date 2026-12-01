@@ -2,7 +2,7 @@ import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
 import { service as store } from "@/services/store/service";
 import type { Service as StoreService } from "@/services/store/service";
-import { daysBetween, formatInstant } from "@/lib/utils/dates";
+import { utcDaysBetween, instantToTimestamp } from "@/lib/utils/dates";
 import type {
   CycleErrorCode,
   CycleInput,
@@ -126,9 +126,11 @@ export class Service {
       ).toZonedDateTimeISO("UTC");
       return {
         start_date: input.start_date,
-        end_date: formatInstant(nextStart.subtract({ days: 1 }).toInstant()),
+        end_date: instantToTimestamp(
+          nextStart.subtract({ days: 1 }).toInstant(),
+        ),
         period_length: input.period_length,
-        cycle_length: daysBetween(input.start_date, following.start_date),
+        cycle_length: utcDaysBetween(input.start_date, following.start_date),
       };
     });
   }

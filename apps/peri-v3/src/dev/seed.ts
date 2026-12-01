@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { service as cycles } from "@/services/cycles/service";
-import { toTimestamp } from "@/lib/utils/dates";
+import { localDateToTimestamp } from "@/lib/utils/dates";
 import type { Phase } from "@/lib/sdk/predictions/types";
 
 const PERIOD_LENGTH = 5;
@@ -100,7 +100,10 @@ if (sinceStart !== null) {
   }
   const res = await cycles.update(() => {
     return rows.map((row) => {
-      return { start_date: toTimestamp(row.date), period_length: row.period };
+      return {
+        start_date: localDateToTimestamp(row.date),
+        period_length: row.period,
+      };
     });
   });
   console.info(

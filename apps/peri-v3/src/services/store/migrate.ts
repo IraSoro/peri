@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import { validateConfigV1 } from "@repo/config-schema/validate-config-v1";
 import type { ConfigV2, Cycle } from "@repo/config-schema/config-v2.schema";
-import { formatInstant } from "@/lib/utils/dates";
+import { instantToTimestamp } from "@/lib/utils/dates";
 import type { CoreData } from "@/services/core/types";
 import { createDefaultConfig, createEmptyConfig } from "./defaults";
 import type { MigrateOperation } from "./types";
@@ -63,10 +63,12 @@ export const v1ToV2: MigrateOperation = (data: unknown) => {
 
     const isCurrent = cycleV1.cycleLength === 0;
     cycles.push({
-      start_date: formatInstant(startDate.toZonedDateTime("UTC").toInstant()),
+      start_date: instantToTimestamp(
+        startDate.toZonedDateTime("UTC").toInstant(),
+      ),
       end_date: isCurrent
         ? null
-        : formatInstant(
+        : instantToTimestamp(
             startDate
               .add({ days: cycleV1.cycleLength - 1 })
               .toZonedDateTime("UTC")
