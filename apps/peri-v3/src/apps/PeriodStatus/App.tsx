@@ -4,7 +4,7 @@ import { NoDataError } from "@/lib/sdk/apps/errors";
 import { useCycles } from "@/lib/sdk/cycles/hooks";
 import {
   useCurrentPhase,
-  useNextPeriodStart,
+  useExpectedPeriodStart,
 } from "@/lib/sdk/predictions/hooks";
 import type { Cycle } from "@/lib/sdk/cycles/types";
 import type { Phase } from "@/lib/sdk/predictions/types";
@@ -26,7 +26,7 @@ export const PeriodStatusApp = () => {
 };
 
 const PeriodStatus = ({ current, phase }: { current: Cycle; phase: Phase }) => {
-  const next = useNextPeriodStart();
+  const next = useExpectedPeriodStart();
   const { dayOfCycle, daysUntilPeriod } = periodStatus(
     current,
     next,

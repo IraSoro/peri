@@ -19,7 +19,7 @@ vi.mock("@/lib/sdk/predictions/hooks", () => {
     usePredictions: () => {
       return predictions.current;
     },
-    useNextPeriodStart: () => {
+    useExpectedPeriodStart: () => {
       return expected.current;
     },
   };

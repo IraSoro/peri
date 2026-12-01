@@ -165,7 +165,7 @@ function useCyclePredictions(
 export function useCyclePhases(cycle?: Cycle): Phase[] {
   const [cycles] = useCycles();
   const predictions = usePredictions();
-  const next = useNextPeriodStart();
+  const next = useExpectedPeriodStart();
   const current = cycles.at(-1);
   // Only a finished cycle has a length
   const finished = cycle?.length ? cycle : undefined;
@@ -207,7 +207,7 @@ export function useCurrentPhase(): Phase | undefined {
  * in the past when the period is late. Undefined without a logged cycle or a
  * predicted period
  */
-export function useNextPeriodStart(): Temporal.PlainDate | undefined {
+export function useExpectedPeriodStart(): Temporal.PlainDate | undefined {
   const [cycles] = useCycles();
   const predictions = usePredictions();
   const current = cycles.at(-1);
