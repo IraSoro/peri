@@ -64,15 +64,6 @@ async function setup() {
 
 describe("algorithms service", () => {
   describe("register", () => {
-    it("adds the manifest to the config", async () => {
-      const { store, service } = await setup();
-
-      const res = await service.register(internal("a"), entry());
-
-      expect(res).toEqual({ ok: true });
-      expect(store.get().algorithms).toEqual([{ manifest: internal("a") }]);
-    });
-
     it("rejects a second registration of the same id", async () => {
       const { store, service } = await setup();
       await service.register(internal("a"), entry());

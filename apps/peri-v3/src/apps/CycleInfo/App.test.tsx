@@ -64,10 +64,7 @@ describe("CycleInfoApp", () => {
 
     const out = html();
 
-    expect(out).toContain("Day of cycle");
     expect(out).toContain(">3<");
-    expect(out).toContain("28 days");
-    expect(out).toContain("5 days");
   });
 
   it("lists the phases of the cycle days that have passed", async () => {

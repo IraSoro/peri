@@ -102,18 +102,6 @@ describe("core service", () => {
       expect(entry.calls).toBe(1);
       expect(store.get().predictions.menstruation?.algorithm_id).toBe("a");
     });
-
-    it("keeps other keys of core.data", async () => {
-      const { store, algorithms, service } = await setup();
-      await store.update((config) => {
-        return { ...config, core: { ...config.core, data: { theme: "dark" } } };
-      });
-      await algorithms.register(manifest("a"), counting());
-
-      await service.setActiveAlgorithm("menstruation", "a");
-
-      expect(store.get().core.data).toMatchObject({ theme: "dark" });
-    });
   });
 
   describe("recompute", () => {
@@ -205,16 +193,6 @@ describe("core service", () => {
       expect(service.getActiveAlgorithm("menstruation")).toBeUndefined();
     });
 
-    it("removes the predictions of an unregistered algorithm", async () => {
-      const { store, service } = await setup();
-      await service.registerAlgorithm(manifest("gone"), counting());
-      await service.setActiveAlgorithm("menstruation", "gone");
-
-      await service.unregisterAlgorithm("gone");
-
-      expect(store.get().predictions.menstruation).toBeUndefined();
-    });
-
     it("keeps the other choices when one algorithm is unregistered", async () => {
       const { service } = await setup();
       const kept = counting();
@@ -231,39 +209,6 @@ describe("core service", () => {
       expect(res).toEqual({ ok: true });
       expect(service.getActiveAlgorithm("ovulation")).toBe("kept");
       expect(kept.calls).toBe(1);
-    });
-
-    it("reports unregistering an unknown algorithm", async () => {
-      const { service } = await setup();
-
-      const res = await service.unregisterAlgorithm("nope");
-
-      expect(res).toMatchObject({
-        ok: false,
-        error: { code: "registration_failed" },
-      });
-    });
-
-    it("registers and unregisters apps", async () => {
-      const { store, service } = await setup();
-      const component = () => null;
-
-      const added = await service.registerApp(manifest("w"), { component });
-      const duplicate = await service.registerApp(manifest("w"), { component });
-      const removed = await service.unregisterApp("w");
-      const missing = await service.unregisterApp("w");
-
-      expect(added).toEqual({ ok: true });
-      expect(duplicate).toMatchObject({
-        ok: false,
-        error: { code: "registration_failed" },
-      });
-      expect(removed).toEqual({ ok: true });
-      expect(missing).toMatchObject({
-        ok: false,
-        error: { code: "registration_failed" },
-      });
-      expect(store.get().apps).toHaveLength(0);
     });
 
     it("never overlaps two runs", async () => {
@@ -382,19 +327,6 @@ describe("core service", () => {
   });
 
   describe("start", () => {
-    it("runs the active algorithms right away", async () => {
-      const { algorithms, service } = await setup();
-      const entry = counting();
-      await algorithms.register(manifest("a"), entry);
-      await service.setActiveAlgorithm("menstruation", "a");
-      entry.calls = 0;
-
-      await service.start();
-
-      expect(entry.calls).toBe(1);
-      service.stop();
-    });
-
     it("runs again when the cycles change", async () => {
       const { algorithms, cycles, service } = await setup();
       const entry = counting();

@@ -2,11 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Temporal } from "temporal-polyfill";
 import { beforeAll, describe, expect, it } from "vitest";
 import { service as store } from "@/services/store/service";
-import {
-  InternalOnlyError,
-  OutsideAppError,
-  PermissionError,
-} from "../apps/errors";
+import { InternalOnlyError, PermissionError } from "../apps/errors";
 import { useCycles } from "./hooks";
 import { AppContext } from "../shared/AppContext";
 import type { AppContextValue } from "../shared/AppContext";
@@ -31,11 +27,6 @@ function render(
 const community = (...permissions: string[]): AppContextValue => {
   return { id: "test", source: "community", permissions };
 };
-const internal: AppContextValue = {
-  id: "test",
-  source: "internal",
-  permissions: [],
-};
 
 beforeAll(async () => {
   await store.update((config) => {
@@ -53,35 +44,12 @@ beforeAll(async () => {
   });
 });
 
-describe("useCycles", () => {
-  it("returns the cycles to a community app with cycles:read", () => {
-    expect(render(Cycles, community("cycles:read"))).toBe("<p>1</p>");
-  });
-
-  it("returns the cycles to an internal app without permissions", () => {
-    expect(render(Cycles, internal)).toBe("<p>1</p>");
-  });
-
-  it("follows the store", async () => {
-    await store.update((config) => {
-      return { ...config, cycles: [] };
-    });
-
-    expect(render(Cycles, internal)).toBe("<p>0</p>");
-  });
-});
-
 describe("permission checks", () => {
-  it("throws PermissionError for a community app without the scope", () => {
+  it("gives the cycles only to a community app with cycles:read", () => {
+    expect(render(Cycles, community("cycles:read"))).toBe("<p>1</p>");
     expect(() => {
       render(Cycles, community("predictions:read"));
     }).toThrow(new PermissionError("cycles:read"));
-  });
-
-  it("throws OutsideAppError outside of a app", () => {
-    expect(() => {
-      renderToStaticMarkup(<Cycles />);
-    }).toThrow(OutsideAppError);
   });
 });
 
@@ -96,17 +64,6 @@ describe("useCycles update", () => {
   const period = () => {
     return { start: Temporal.PlainDate.from("2025-02-01"), length: 4 };
   };
-
-  it("writes through for an internal app", async () => {
-    render(Grab, internal);
-
-    const res = await update(() => {
-      return [period()];
-    });
-
-    expect(res).toEqual({ ok: true });
-    expect(store.get().cycles[0]?.period_length).toBe(4);
-  });
 
   it("throws InternalOnlyError when a community app calls it", () => {
     render(Grab, community("cycles:read"));

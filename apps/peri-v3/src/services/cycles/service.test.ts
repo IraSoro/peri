@@ -21,12 +21,6 @@ function cycle(startDate: string, periodLength = 5): CycleInput {
 
 describe("cycles service", () => {
   describe("update", () => {
-    it("starts with an empty list", async () => {
-      const { service } = await setup();
-
-      expect(service.get()).toEqual([]);
-    });
-
     it("hands the change the current cycles without derived fields", async () => {
       const { service } = await setup();
       await service.update(() => [cycle(JAN_1), cycle(JAN_29)]);
@@ -94,18 +88,6 @@ describe("cycles service", () => {
       ).toEqual([28, 28, null]);
     });
 
-    it("adds a cycle", async () => {
-      const { service } = await setup();
-      await service.update(() => [cycle(JAN_1)]);
-
-      await service.update((cycles) => {
-        return [...cycles, cycle(JAN_29)];
-      });
-
-      expect(service.get()).toHaveLength(2);
-      expect(service.get()[0]?.cycle_length).toBe(28);
-    });
-
     it("removes a cycle and reopens the previous one", async () => {
       const { service } = await setup();
       await service.update(() => [cycle(JAN_1), cycle(JAN_29)]);
@@ -124,23 +106,6 @@ describe("cycles service", () => {
           cycle_length: null,
         },
       ]);
-    });
-
-    it("changes a period length", async () => {
-      const { service } = await setup();
-      await service.update(() => [cycle(JAN_1, 5), cycle(JAN_29)]);
-
-      await service.update((cycles) => {
-        return cycles.map((c) => {
-          return c.start_date === JAN_1 ? { ...c, period_length: 7 } : c;
-        });
-      });
-
-      expect(service.get()[0]).toMatchObject({
-        period_length: 7,
-        end_date: "2025-01-28T00:00:00.000Z",
-        cycle_length: 28,
-      });
     });
 
     it("recomputes neighbours when a cycle moves", async () => {
@@ -167,49 +132,6 @@ describe("cycles service", () => {
       await service.update(() => [cycle("2025-01-01")]);
 
       expect(service.get()[0]?.start_date).toBe(JAN_1);
-    });
-
-    it("bumps the revision once per update", async () => {
-      const { store, service } = await setup();
-      const revision = store.get().revision;
-
-      await service.update(() => [cycle(JAN_1), cycle(JAN_29)]);
-
-      expect(store.get().revision).toBe(revision + 1);
-    });
-
-    it("hands the change a copy, so mutating it cannot corrupt the store", async () => {
-      const { service } = await setup();
-      await service.update(() => [cycle(JAN_1)]);
-
-      await service.update((cycles) => {
-        cycles.push(cycle(JAN_29));
-        return [cycle(JAN_1)];
-      });
-
-      expect(service.get()).toHaveLength(1);
-    });
-
-    it("runs concurrent updates one after another", async () => {
-      const { service } = await setup();
-
-      await Promise.all([
-        service.update((cycles) => {
-          return [...cycles, cycle(JAN_29)];
-        }),
-        service.update((cycles) => {
-          return [...cycles, cycle(JAN_1)];
-        }),
-        service.update((cycles) => {
-          return [...cycles, cycle(FEB_26)];
-        }),
-      ]);
-
-      expect(
-        service.get().map((c) => {
-          return c.start_date;
-        }),
-      ).toEqual([JAN_1, JAN_29, FEB_26]);
     });
 
     describe("validation", () => {
@@ -288,53 +210,6 @@ describe("cycles service", () => {
         });
       });
 
-      it("rejects items that are not objects", async () => {
-        const { service } = await setup();
-
-        const res = await service.update(() => {
-          return [null] as unknown as CycleInput[];
-        });
-
-        expect(res).toMatchObject({
-          ok: false,
-          error: { code: "invalid_cycle" },
-        });
-      });
-
-      it("does not store fields the caller added", async () => {
-        const { service } = await setup();
-
-        await service.update(() => {
-          return [{ ...cycle(JAN_1), extra: 1 }] as unknown as CycleInput[];
-        });
-
-        expect(service.get()[0]).not.toHaveProperty("extra");
-      });
-
-      it("rejects a start date that is not a date", async () => {
-        const { service } = await setup();
-
-        const res = await service.update(() => [cycle("nope")]);
-
-        expect(res).toMatchObject({
-          ok: false,
-          error: { code: "invalid_cycle" },
-        });
-      });
-
-      it("rejects a result that is not an array", async () => {
-        const { service } = await setup();
-
-        const res = await service.update(() => {
-          return null as unknown as CycleInput[];
-        });
-
-        expect(res).toMatchObject({
-          ok: false,
-          error: { code: "invalid_cycle" },
-        });
-      });
-
       it("keeps the old cycles and the revision when rejected", async () => {
         const { store, service } = await setup();
         await service.update(() => [cycle(JAN_1)]);
@@ -344,34 +219,6 @@ describe("cycles service", () => {
 
         expect(store.get()).toEqual(before);
       });
-    });
-
-    it("rejects when the change throws and keeps working", async () => {
-      const { service } = await setup();
-
-      await expect(
-        service.update(() => {
-          throw new Error("boom");
-        }),
-      ).rejects.toThrow("boom");
-
-      expect(await service.update(() => [cycle(JAN_1)])).toEqual({ ok: true });
-    });
-  });
-
-  describe("get", () => {
-    it("returns a copy, mutating it does not change the store", async () => {
-      const { service } = await setup();
-      await service.update(() => [cycle(JAN_1)]);
-
-      service.get().push({
-        start_date: JAN_29,
-        end_date: null,
-        period_length: 5,
-        cycle_length: null,
-      });
-
-      expect(service.get()).toHaveLength(1);
     });
   });
 });

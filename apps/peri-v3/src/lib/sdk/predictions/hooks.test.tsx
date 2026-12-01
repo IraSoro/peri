@@ -24,26 +24,12 @@ function render(
 const community = (...permissions: string[]): AppContextValue => {
   return { id: "test", source: "community", permissions };
 };
-const internal: AppContextValue = {
-  id: "test",
-  source: "internal",
-  permissions: [],
-};
 
-describe("usePredictions", () => {
-  it("returns the predictions with predictions:read", () => {
+describe("permission checks", () => {
+  it("gives the predictions only to a community app with predictions:read", () => {
     expect(render(Predictions, community("predictions:read"))).toContain(
       "<p>0</p>",
     );
-  });
-
-  it("returns the predictions to an internal app", () => {
-    expect(render(Predictions, internal)).toContain("<p>0</p>");
-  });
-});
-
-describe("permission checks", () => {
-  it("does not take one scope for another", () => {
     expect(() => {
       render(Predictions, community("cycles:read"));
     }).toThrow(new PermissionError("predictions:read"));

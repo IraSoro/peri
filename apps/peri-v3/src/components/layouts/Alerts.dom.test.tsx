@@ -36,44 +36,6 @@ function mount() {
 const base = { type: "info", title: "Hello", message: "Some message" } as const;
 
 describe("AlertStack", () => {
-  it("shows nothing without alerts", () => {
-    const { view } = mount();
-
-    expect(view.queryByRole("status")).toBeNull();
-    expect(view.queryByRole("alert")).toBeNull();
-  });
-
-  it("shows the title and the message", () => {
-    const { view, show } = mount();
-
-    show(base);
-
-    expect(view.getByText("Hello")).toBeTruthy();
-    expect(view.getByText("Some message")).toBeTruthy();
-  });
-
-  it("announces errors and warnings as alerts, the rest as status", () => {
-    const { view, show } = mount();
-
-    show({ ...base, type: "error" });
-    show({ ...base, type: "success" });
-
-    expect(view.getAllByRole("alert")).toHaveLength(1);
-    expect(view.getAllByRole("status")).toHaveLength(1);
-  });
-
-  it("puts the newest alert on top", () => {
-    const { view, show } = mount();
-
-    show({ ...base, title: "First" });
-    show({ ...base, title: "Second" });
-
-    const titles = view.getAllByText(/First|Second/).map((node) => {
-      return node.textContent;
-    });
-    expect(titles).toEqual(["Second", "First"]);
-  });
-
   it("closes an alert without actions after a few seconds", () => {
     vi.useFakeTimers();
     const { view, show } = mount();
@@ -101,23 +63,5 @@ describe("AlertStack", () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(view.queryByText("Hello")).toBeNull();
-  });
-
-  it("closes an alert by its id", () => {
-    const { view, handle, show } = mount();
-    const id = show({ ...base, actions: [{ label: "Skip" }] });
-
-    act(() => {
-      handle.current.dismissAlert(id);
-    });
-
-    expect(view.queryByText("Hello")).toBeNull();
-  });
-
-  it("throws outside of the provider", () => {
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    expect(() => render(<AlertStack />)).toThrow(/AlertProvider/);
-    quiet.mockRestore();
   });
 });

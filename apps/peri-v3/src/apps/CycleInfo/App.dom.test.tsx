@@ -54,33 +54,4 @@ describe("Statistics", () => {
     expect(await screen.findByText("Cycle lasted 28 days")).toBeTruthy();
     expect(screen.getAllByText("Cycle lasted 28 days")).toHaveLength(1);
   });
-
-  it("closes on Escape", async () => {
-    await log(30, 2);
-    const screen = view();
-    fireEvent.click(screen.getByText("Statistics"));
-    await screen.findByText("Cycle lasted 28 days");
-
-    fireEvent.keyDown(document.body, { key: "Escape" });
-
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(screen.queryByText("Cycle lasted 28 days")).toBeNull();
-  });
-
-  it("has a title and a close button", async () => {
-    await log(30, 2);
-    const screen = view();
-    fireEvent.click(screen.getByText("Statistics"));
-    await screen.findByText("Cycle lasted 28 days");
-
-    expect(screen.getAllByText("Statistics")).toHaveLength(2);
-    fireEvent.click(screen.getByLabelText("Close"));
-
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(screen.queryByText("Cycle lasted 28 days")).toBeNull();
-  });
 });

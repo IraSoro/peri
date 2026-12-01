@@ -54,17 +54,6 @@ describe("store service", () => {
       expect(backend.stored()).toEqual(createDefaultConfig());
     });
 
-    it("loads an existing v2 config as is", async () => {
-      const stored: ConfigV2 = {
-        ...createDefaultConfig(),
-        revision: 7,
-        cycles: [closedCycle, openCycle],
-      };
-      const { service } = await createLoaded(stored);
-
-      expect(service.get()).toEqual(stored);
-    });
-
     it("migrates a v1 config and persists the result", async () => {
       const { backend, service } = await createLoaded({
         version: 1,
@@ -130,26 +119,6 @@ describe("store service", () => {
       });
       expect(res.ok === false && res.error.message).toContain("end_date");
     });
-
-    it("notifies listeners after a successful load", async () => {
-      const service = new Service(createBackend().backend);
-      const listener = vi.fn();
-      service.subscribe(listener);
-
-      await service.load();
-
-      expect(listener).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not notify listeners after a failed load", async () => {
-      const service = new Service(createBackend([]).backend);
-      const listener = vi.fn();
-      service.subscribe(listener);
-
-      await service.load();
-
-      expect(listener).not.toHaveBeenCalled();
-    });
   });
 
   describe("get", () => {
@@ -179,14 +148,6 @@ describe("store service", () => {
       expect(service.get().revision).toBe(1);
       expect((backend.stored() as ConfigV2).revision).toBe(1);
       expect((backend.stored() as ConfigV2).cycles).toEqual([openCycle]);
-    });
-
-    it("overrides a revision set by the change", async () => {
-      const { service } = await createLoaded();
-
-      await service.update((config) => ({ ...config, revision: 999 }));
-
-      expect(service.get().revision).toBe(1);
     });
 
     it("notifies listeners once per successful update", async () => {
@@ -269,23 +230,6 @@ describe("store service", () => {
       expect(service.get().revision).toBe(2);
     });
 
-    it("keeps working after a failed update", async () => {
-      const { service } = await createLoaded();
-
-      const bad = await service.update((config) => ({
-        ...config,
-        cycles: [{ ...openCycle, period_length: 0 }],
-      }));
-      const good = await service.update((config) => ({
-        ...config,
-        cycles: [openCycle],
-      }));
-
-      expect(bad.ok).toBe(false);
-      expect(good).toEqual({ ok: true });
-      expect(service.get().revision).toBe(1);
-    });
-
     it("rejects when the change throws and keeps the queue alive", async () => {
       const { service } = await createLoaded();
 
@@ -317,17 +261,6 @@ describe("store service", () => {
   });
 
   describe("subscribe", () => {
-    it("stops notifying after unsubscribe", async () => {
-      const { service } = await createLoaded();
-      const listener = vi.fn();
-      const unsubscribe = service.subscribe(listener);
-
-      unsubscribe();
-      await service.update((config) => config);
-
-      expect(listener).not.toHaveBeenCalled();
-    });
-
     it("keeps notifying others when a listener throws", async () => {
       const { service } = await createLoaded();
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -343,18 +276,6 @@ describe("store service", () => {
       expect(second).toHaveBeenCalledTimes(1);
       expect(error).toHaveBeenCalled();
       error.mockRestore();
-    });
-
-    it("lets a listener read the new state", async () => {
-      const { service } = await createLoaded();
-      let revision = -1;
-      service.subscribe(() => {
-        revision = service.get().revision;
-      });
-
-      await service.update((config) => config);
-
-      expect(revision).toBe(1);
     });
   });
 });

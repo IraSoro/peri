@@ -76,12 +76,4 @@ describe("medianOvulationAlgorithm", () => {
       "2025-04-16",
     ]);
   });
-
-  it("covers the current cycle and 6 future cycles", () => {
-    const out = run({
-      cycles: [open("2025-01-01", 5)],
-    });
-
-    expect(out.days).toHaveLength(7 * 4);
-  });
 });

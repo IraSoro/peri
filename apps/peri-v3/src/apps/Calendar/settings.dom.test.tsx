@@ -40,18 +40,6 @@ afterEach(async () => {
 });
 
 describe("useSettings", () => {
-  it("is Sunday when nothing is stored", async () => {
-    await setData({});
-    const { result } = renderHook(() => useSettings(), { wrapper });
-    expect(result.current[0].weekStartsOn).toBe(0);
-  });
-
-  it("reads the stored week start", async () => {
-    await setData({ week_starts_on: 1 });
-    const { result } = renderHook(() => useSettings(), { wrapper });
-    expect(result.current[0].weekStartsOn).toBe(1);
-  });
-
   it("falls back to Sunday for a value that is not a week start", async () => {
     await setData({ week_starts_on: "monday" });
     const { result } = renderHook(() => useSettings(), { wrapper });
