@@ -1,10 +1,11 @@
-import { PagerViewport } from "./PagerProvider";
-import { Header } from "./Header";
+import { useActivePageId } from "@/host/hooks";
+import { LazyMount } from "@/ui/LazyMount";
+
+import { AlertStack } from "./Alerts";
 import { Content } from "./Content";
 import { Footer } from "./Footer";
-import { AlertStack } from "./Alerts";
-import { LazyMount } from "@/ui/LazyMount";
-import { useActivePageId } from "@/host/hooks";
+import { Header } from "./Header";
+import { PagerViewport } from "./PagerProvider";
 
 export type Page = {
   id: string;

@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+
 import logoIconFilled from "@/assets/logo-icon-filled.webp";
 import logoIconTransparent from "@/assets/logo-icon-transparent.webp";
 import logoLockupFilled from "@/assets/logo-lockup-filled.webp";

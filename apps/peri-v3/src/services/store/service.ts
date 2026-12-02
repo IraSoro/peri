@@ -1,14 +1,15 @@
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
+import { validateConfigV2 } from "@repo/config-schema/validate-config-v2";
+
+import { Stub } from "./backends/stub";
+import { createEmptyConfig } from "./defaults";
+import { initDefaults, initEmptyConfig, v1ToV2 } from "./migrate";
 import type {
   MigrateOperation,
   StoreBackend,
   StoreListener,
   StoreOperationResult,
 } from "./types";
-import { createEmptyConfig } from "./defaults";
-import { initDefaults, initEmptyConfig, v1ToV2 } from "./migrate";
-import { validateConfigV2 } from "@repo/config-schema/validate-config-v2";
-import { Stub } from "./backends/stub";
 
 /** The single place the config is kept. Every saved config is valid */
 export class Service {

@@ -1,7 +1,7 @@
-import { PageLayout } from "@/host/layouts/PageLayout";
-import { Typography } from "@/ui/Typography";
-import { Logo } from "@/ui/Logo";
 import { useActivePageId, useHideHeaderMenuButton } from "@/host/hooks";
+import { PageLayout } from "@/host/layouts/PageLayout";
+import { Logo } from "@/ui/Logo";
+import { Typography } from "@/ui/Typography";
 
 export const WelcomePage = () => {
   const activePageId = useActivePageId();

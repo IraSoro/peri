@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { Temporal } from "temporal-polyfill";
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { Temporal } from "temporal-polyfill";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { useStroke } from "./useStroke";
 
 const cell = (iso: string) => {

@@ -1,17 +1,19 @@
-import { Typography } from "@/ui/Typography";
-import { Carousel, CarouselContent, CarouselItem } from "@/ui/Carousel";
-import { ExpandableText } from "@/ui/ExpandableText";
+import { Temporal } from "temporal-polyfill";
+
 import { defineInternalApp } from "@/sdk/apps/api";
 import { NoDataError } from "@/sdk/apps/errors";
 import { useCycles } from "@/sdk/cycles/hooks";
+import type { Cycle } from "@/sdk/cycles/types";
 import {
   useCurrentPhase,
   useCyclePhases,
   useExpectedPeriodStart,
 } from "@/sdk/predictions/hooks";
-import type { Cycle } from "@/sdk/cycles/types";
 import type { Phase } from "@/sdk/predictions/types";
-import { Temporal } from "temporal-polyfill";
+import { Carousel, CarouselContent, CarouselItem } from "@/ui/Carousel";
+import { ExpandableText } from "@/ui/ExpandableText";
+import { Typography } from "@/ui/Typography";
+
 import { PhaseBadge } from "./components/PhaseBadge";
 import { SymptomsAccordion } from "./components/SymptomsAccordion";
 import { PHASES } from "./content";

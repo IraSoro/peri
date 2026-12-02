@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { Button } from "@/ui/Button";
+
 import { useAlertsContext } from "@/host/layouts/Alerts";
-import { Typography } from "@/ui/Typography";
-import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
-import { AppContext } from "@/sdk/shared/AppContext";
-import { service as apps } from "@/services/apps/service";
 import { NoDataError, PermissionError } from "@/sdk/apps/errors";
+import { AppContext } from "@/sdk/shared/AppContext";
+import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
+import { service as apps } from "@/services/apps/service";
+import { Button } from "@/ui/Button";
+import { Typography } from "@/ui/Typography";
 
 const describe = (id: string, error: unknown): string => {
   const message =

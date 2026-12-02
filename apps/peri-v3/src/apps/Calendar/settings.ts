@@ -1,5 +1,5 @@
-import { useAppData } from "@/sdk/apps/hooks";
 import { useAlert } from "@/host/hooks";
+import { useAppData } from "@/sdk/apps/hooks";
 
 /** The day the week begins on, as DayPicker counts it: 0 is Sunday */
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;

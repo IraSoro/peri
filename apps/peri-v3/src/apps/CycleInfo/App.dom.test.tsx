@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { Temporal } from "temporal-polyfill";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { Temporal } from "temporal-polyfill";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { AppContext } from "@/sdk/shared/AppContext";
 import { service as cycles } from "@/services/cycles/service";
+
 import { CycleInfoApp } from "./App";
 
 const iso = (date: Temporal.PlainDate) => {

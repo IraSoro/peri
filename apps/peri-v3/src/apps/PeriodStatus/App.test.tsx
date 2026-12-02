@@ -1,11 +1,13 @@
-import { Temporal } from "temporal-polyfill";
 import { renderToStaticMarkup } from "react-dom/server";
+import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { AppContext } from "@/sdk/shared/AppContext";
+
 import { NoDataError } from "@/sdk/apps/errors";
-import { service as store } from "@/services/store/service";
-import { service as cycles } from "@/services/cycles/service";
+import { AppContext } from "@/sdk/shared/AppContext";
 import { service as algorithms } from "@/services/algorithms/service";
+import { service as cycles } from "@/services/cycles/service";
+import { service as store } from "@/services/store/service";
+
 import { PeriodStatusApp } from "./App";
 
 function html(): string {

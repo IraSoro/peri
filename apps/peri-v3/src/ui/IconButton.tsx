@@ -1,11 +1,12 @@
+import { Button as ButtonPrimitive } from "@base-ui/react";
+import { cva, type VariantProps } from "class-variance-authority";
 import {
   Children,
   cloneElement,
   isValidElement,
   type ReactElement,
 } from "react";
-import { Button as ButtonPrimitive } from "@base-ui/react";
-import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "@/utils/cn";
 
 const iconButtonVariants = cva(

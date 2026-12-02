@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
-import { Service as StoreService } from "@/services/store/service";
+
 import { Stub } from "@/services/store/backends/stub";
 import { initEmptyConfig } from "@/services/store/migrate";
+import { Service as StoreService } from "@/services/store/service";
+
 import { Service } from "./service";
 import type { AppEntry } from "./types";
 

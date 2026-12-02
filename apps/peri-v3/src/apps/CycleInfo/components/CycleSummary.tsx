@@ -1,4 +1,5 @@
 import { Typography } from "@/ui/Typography";
+
 import type { CycleStats } from "../domain/cycles";
 
 const formatLength = (stats: CycleStats["cycleLength"]): string => {

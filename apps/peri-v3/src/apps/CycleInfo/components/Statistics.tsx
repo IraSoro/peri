@@ -1,23 +1,25 @@
 import { ChartNoAxesCombined } from "lucide-react";
-import { useCyclePhases } from "@/sdk/predictions/hooks";
+
 import type { Cycle } from "@/sdk/cycles/types";
-import { Typography } from "@/ui/Typography";
+import { useCyclePhases } from "@/sdk/predictions/hooks";
+import { Button } from "@/ui/Button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/ui/Collapsible";
-import { Button } from "@/ui/Button";
-import { ScrollArea } from "@/ui/ScrollArea";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTrigger,
 } from "@/ui/Dialog";
-import { CapsuleList, Capsule } from "./Capsules";
-import { Legend } from "./Legend";
+import { ScrollArea } from "@/ui/ScrollArea";
+import { Typography } from "@/ui/Typography";
+
+import { Capsule, CapsuleList } from "./Capsules";
 import { formatDate } from "./formatDate";
+import { Legend } from "./Legend";
 
 export const Statistics = ({ cycles }: { cycles: Cycle[] }) => {
   // NOTE: The current cycle is not a part of the statistics, so it needs a finished one

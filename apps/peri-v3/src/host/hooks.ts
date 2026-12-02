@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
-import { useAlertsContext } from "@/host/layouts/Alerts";
+
 import type { AlertInput } from "@/host/layouts/Alerts";
+import { useAlertsContext } from "@/host/layouts/Alerts";
 import { useFooterContext } from "@/host/layouts/Footer";
 import { useHeaderContext } from "@/host/layouts/Header";
 import { usePagerContext } from "@/host/layouts/PagerProvider";

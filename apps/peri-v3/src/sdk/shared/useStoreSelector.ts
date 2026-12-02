@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
+
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
+
 import { service as store } from "@/services/store/service";
 
 let snapshot = store.get();

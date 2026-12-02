@@ -1,5 +1,6 @@
 import type { Phase } from "@/sdk/predictions/types";
 import { Typography } from "@/ui/Typography";
+
 import { Capsule } from "./Capsules";
 
 export const Legend = ({ phases }: { phases: Phase[] }) => {

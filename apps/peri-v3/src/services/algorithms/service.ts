@@ -3,13 +3,15 @@ import type {
   ConfigV2,
   Cycle,
 } from "@repo/config-schema/config-v2.schema";
-import { service as store } from "@/services/store/service";
+
 import type { Service as StoreService } from "@/services/store/service";
+import { service as store } from "@/services/store/service";
+
 import type {
-  AlgorithmRunResult,
   AlgorithmEntry,
   AlgorithmOperationResult,
   AlgorithmOutput,
+  AlgorithmRunResult,
 } from "./types";
 
 /**

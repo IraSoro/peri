@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
+
 import { createDefaultConfig } from "./defaults";
 import { initDefaults, v1ToV2 } from "./migrate";
 

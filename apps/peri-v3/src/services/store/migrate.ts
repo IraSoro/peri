@@ -1,8 +1,11 @@
 import { Temporal } from "temporal-polyfill";
-import { validateConfigV1 } from "@repo/config-schema/validate-config-v1";
+
 import type { ConfigV2, Cycle } from "@repo/config-schema/config-v2.schema";
-import { instantToTimestamp } from "@/utils/dates";
+import { validateConfigV1 } from "@repo/config-schema/validate-config-v1";
+
 import type { CoreData } from "@/services/core/types";
+import { instantToTimestamp } from "@/utils/dates";
+
 import { createDefaultConfig, createEmptyConfig } from "./defaults";
 import type { MigrateOperation } from "./types";
 

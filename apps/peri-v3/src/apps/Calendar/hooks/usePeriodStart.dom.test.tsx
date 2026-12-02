@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { Temporal } from "temporal-polyfill";
 import { renderHook } from "@testing-library/react";
+import { Temporal } from "temporal-polyfill";
 import { describe, expect, it, vi } from "vitest";
+
 import { usePeriodStart } from "./usePeriodStart";
 
 const today = Temporal.Now.plainDateISO();

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
+
 import { run } from "./algorithm";
 
 const iso = (date: string) => {

@@ -1,6 +1,7 @@
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as apps } from "@/services/apps/service";
 import type { AppData } from "@/services/apps/types";
+
 import { useAccess } from "../shared/useAccess";
 
 /**

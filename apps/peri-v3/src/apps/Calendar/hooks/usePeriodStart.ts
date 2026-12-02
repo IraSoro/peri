@@ -1,6 +1,9 @@
 import { Temporal } from "temporal-polyfill";
+
 import type { Period } from "@/sdk/cycles/types";
+
 import { isMarked } from "../domain/periods";
+
 import { useCalendarPredictions } from "./useCalendarPredictions";
 
 // How many days before a predicted period it can already be marked as started

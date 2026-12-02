@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import useEmblaCarousel from "embla-carousel-react";
 import { addMonths, startOfMonth } from "date-fns";
+import useEmblaCarousel from "embla-carousel-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // Initial window size: how many months are rendered before/after the
 // current month on first mount.
