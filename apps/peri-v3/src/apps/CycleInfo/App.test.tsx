@@ -1,8 +1,8 @@
 import { Temporal } from "temporal-polyfill";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { AppContext } from "@/lib/sdk/shared/AppContext";
-import { NoDataError } from "@/lib/sdk/apps/errors";
+import { AppContext } from "@/sdk/shared/AppContext";
+import { NoDataError } from "@/sdk/apps/errors";
 import { service as store } from "@/services/store/service";
 import { service as cycles } from "@/services/cycles/service";
 import { service as algorithms } from "@/services/algorithms/service";

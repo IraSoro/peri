@@ -1,14 +1,10 @@
 import { Info } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Typography } from "@/components/ui/Typography";
-import { cn } from "@/lib/utils/cn";
-import { IconButton } from "@/components/ui/IconButton";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/Popover";
-import type { Phase } from "@/lib/sdk/predictions/types";
+import { Typography } from "@/ui/Typography";
+import { cn } from "@/utils/cn";
+import { IconButton } from "@/ui/IconButton";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/Popover";
+import type { Phase } from "@/sdk/predictions/types";
 
 export const PeriodInfo = ({ phase }: { phase: Phase }) => {
   const highChance = phase === "ovulation";

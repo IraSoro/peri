@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useDirection } from "@base-ui/react/direction-provider";
-import { LazyMount } from "@/components/ui/LazyMount";
-import { Button } from "@/components/ui/Button";
-import { defineInternalApp } from "@/lib/sdk/apps/api";
-import { toLocalDate } from "@/lib/utils/dates";
+import { LazyMount } from "@/ui/LazyMount";
+import { Button } from "@/ui/Button";
+import { defineInternalApp } from "@/sdk/apps/api";
+import { toLocalDate } from "@/utils/dates";
 import { CalendarFooter } from "./components/CalendarFooter";
 import { CalendarHeader } from "./components/CalendarHeader";
 import { CalendarSlide } from "./components/CalendarSlide";

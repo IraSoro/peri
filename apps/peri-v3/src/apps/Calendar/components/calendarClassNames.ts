@@ -1,5 +1,5 @@
 import { getDefaultClassNames } from "react-day-picker";
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/utils/cn";
 
 export const defaultClassNames = getDefaultClassNames();
 

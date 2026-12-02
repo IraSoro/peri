@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import type { Period } from "@/lib/sdk/cycles/types";
+import type { Period } from "@/sdk/cycles/types";
 import { isMarked } from "../domain/periods";
 import { useCalendarPredictions } from "./useCalendarPredictions";
 

@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { describe, expect, it } from "vitest";
-import type { Period } from "@/lib/sdk/cycles/types";
+import type { Period } from "@/sdk/cycles/types";
 import { isMarked, markDay, unmarkDay } from "./periods";
 
 const day = (iso: string) => {

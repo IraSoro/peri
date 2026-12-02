@@ -2,8 +2,8 @@
 import type { ReactNode } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AlertProvider } from "@/components/layouts/Alerts";
-import { AppContext } from "@/lib/sdk/shared/AppContext";
+import { AlertProvider } from "@/host/layouts/Alerts";
+import { AppContext } from "@/sdk/shared/AppContext";
 import { service as store } from "@/services/store/service";
 import { useSettings } from "./settings";
 

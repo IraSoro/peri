@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import type { PredictedDays } from "@/lib/sdk/predictions/types";
+import type { PredictedDays } from "@/sdk/predictions/types";
 
 /**
  * The predictions as the calendar shows them while the expected period is

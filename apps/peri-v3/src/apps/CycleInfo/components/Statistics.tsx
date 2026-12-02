@@ -1,20 +1,20 @@
 import { ChartNoAxesCombined } from "lucide-react";
-import { useCyclePhases } from "@/lib/sdk/predictions/hooks";
-import type { Cycle } from "@/lib/sdk/cycles/types";
-import { Typography } from "@/components/ui/Typography";
+import { useCyclePhases } from "@/sdk/predictions/hooks";
+import type { Cycle } from "@/sdk/cycles/types";
+import { Typography } from "@/ui/Typography";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/Collapsible";
-import { Button } from "@/components/ui/Button";
-import { ScrollArea } from "@/components/ui/ScrollArea";
+} from "@/ui/Collapsible";
+import { Button } from "@/ui/Button";
+import { ScrollArea } from "@/ui/ScrollArea";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTrigger,
-} from "@/components/ui/Dialog";
+} from "@/ui/Dialog";
 import { CapsuleList, Capsule } from "./Capsules";
 import { Legend } from "./Legend";
 import { formatDate } from "./formatDate";

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/utils/cn";
 
 const BORDER_BACK_MS = 250;
 

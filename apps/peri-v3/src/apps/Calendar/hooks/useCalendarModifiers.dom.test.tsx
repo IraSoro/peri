@@ -14,7 +14,7 @@ const expected = vi.hoisted(() => {
   return { current: undefined as Temporal.PlainDate | undefined };
 });
 
-vi.mock("@/lib/sdk/predictions/hooks", () => {
+vi.mock("@/sdk/predictions/hooks", () => {
   return {
     usePredictions: () => {
       return predictions.current;

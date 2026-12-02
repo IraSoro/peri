@@ -1,14 +1,14 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { HostAppLayout, type Page } from "./components/layouts/HostAppLayout";
-import { PagerProvider } from "./components/layouts/PagerProvider";
-import { HeaderProvider } from "./components/layouts/Header";
-import { FooterProvider } from "./components/layouts/Footer";
-import { AlertProvider } from "./components/layouts/Alerts";
-import { WelcomePage } from "./pages/WelcomePage";
-import { SetupPage } from "./pages/SetupPage";
-import { InitializationPage } from "./pages/InitializationPage";
-import { FirstPage } from "./pages/FirstPage";
-import { SecondPage } from "./pages/SecondPage";
+import { HostAppLayout, type Page } from "./host/layouts/HostAppLayout";
+import { PagerProvider } from "./host/layouts/PagerProvider";
+import { HeaderProvider } from "./host/layouts/Header";
+import { FooterProvider } from "./host/layouts/Footer";
+import { AlertProvider } from "./host/layouts/Alerts";
+import { WelcomePage } from "./host/pages/WelcomePage";
+import { SetupPage } from "./host/pages/SetupPage";
+import { InitializationPage } from "./host/pages/InitializationPage";
+import { FirstPage } from "./host/pages/FirstPage";
+import { SecondPage } from "./host/pages/SecondPage";
 
 const pages: Page[] = [
   { id: "welcome", content: <WelcomePage /> },

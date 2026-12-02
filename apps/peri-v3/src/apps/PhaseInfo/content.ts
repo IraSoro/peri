@@ -1,4 +1,4 @@
-import type { Phase } from "@/lib/sdk/predictions/types";
+import type { Phase } from "@/sdk/predictions/types";
 
 /** What the screen tells about each phase */
 export const PHASES: Record<
