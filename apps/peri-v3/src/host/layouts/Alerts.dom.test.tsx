@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AlertProvider, AlertStack, useAlertsContext } from "./Alerts";
+
 import type { AlertInput } from "./Alerts";
+import { AlertProvider, AlertStack, useAlertsContext } from "./Alerts";
 
 afterEach(() => {
   cleanup();

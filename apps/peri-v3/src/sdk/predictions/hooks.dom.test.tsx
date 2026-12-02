@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import type { ReactNode } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+
+import { useCycles } from "@/sdk/cycles/hooks";
 import { service as core } from "@/services/core/service";
 import { service as cycles } from "@/services/cycles/service";
-import { useCycles } from "@/sdk/cycles/hooks";
-import { useCyclePhases } from "./hooks";
-import { AppContext } from "../shared/AppContext";
+
 import type { AppContextValue } from "../shared/AppContext";
+import { AppContext } from "../shared/AppContext";
+
+import { useCyclePhases } from "./hooks";
 
 const internal: AppContextValue = {
   id: "test",

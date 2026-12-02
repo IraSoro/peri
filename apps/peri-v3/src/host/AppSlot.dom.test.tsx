@@ -1,18 +1,21 @@
 // @vitest-environment jsdom
-import type { ReactElement, ReactNode } from "react";
 import {
   act,
   cleanup,
   fireEvent,
   render as renderPlain,
 } from "@testing-library/react";
+import type { ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
+
+import { AlertProvider, AlertStack } from "@/host/layouts/Alerts";
+import { NoDataError } from "@/sdk/apps/errors";
+import { useCycles } from "@/sdk/cycles/hooks";
 import { service as apps } from "@/services/apps/service";
 import { service as cycles } from "@/services/cycles/service";
-import { useCycles } from "@/sdk/cycles/hooks";
-import { NoDataError } from "@/sdk/apps/errors";
-import { AlertProvider, AlertStack } from "@/host/layouts/Alerts";
+
 import { AppSlot } from "./AppSlot";
 
 // Copying the details of a failed app tells about it with an alert

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { StrictMode } from "react";
 import { cleanup, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { DuplicatePagerViewportError } from "@/host/layouts/errors";
 import { FooterProvider, useFooterContext } from "@/host/layouts/Footer";
 import { HeaderProvider, useHeaderContext } from "@/host/layouts/Header";
 import { PagerProvider, PagerViewport } from "@/host/layouts/PagerProvider";
-import { DuplicatePagerViewportError } from "@/host/layouts/errors";
+
 import { useHideHeaderMenuButton, useShowFooterLoader } from "./hooks";
 
 // jsdom has none of these, embla needs them to start

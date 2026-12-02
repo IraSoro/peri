@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
+import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
-import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { AlertProvider, useAlertsContext } from "@/host/layouts/Alerts";
 import { FooterProvider } from "@/host/layouts/Footer";
 import { AppContext } from "@/sdk/shared/AppContext";
-import { toLocalDate, localDateToTimestamp } from "@/utils/dates";
 import { service as cycles } from "@/services/cycles/service";
+import { localDateToTimestamp, toLocalDate } from "@/utils/dates";
+
 import { isMarked } from "../domain/periods";
+
 import { useCalendarEdit } from "./useCalendarEdit";
 
 const wrapper = ({ children }: { children: ReactNode }) => {

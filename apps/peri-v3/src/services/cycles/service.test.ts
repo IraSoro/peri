@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { Service as StoreService } from "@/services/store/service";
+
 import { Stub } from "@/services/store/backends/stub";
 import { initEmptyConfig } from "@/services/store/migrate";
+import { Service as StoreService } from "@/services/store/service";
+
 import { Service } from "./service";
 import type { CycleInput } from "./types";
 

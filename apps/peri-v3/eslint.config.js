@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 import pluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { globalIgnores } from "eslint/config";
@@ -29,6 +30,7 @@ export default tseslint.config([
       reactRefresh.configs.vite,
       pluginPrettierRecommended,
     ],
+    plugins: { "simple-import-sort": simpleImportSort },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -37,6 +39,23 @@ export default tseslint.config([
       },
     },
     rules: {
+      // Imports in this order, a blank line between the groups: files that
+      // only run (css), packages, monorepo packages (@repo), our code (@/),
+      // parent folders, the current folder
+      "simple-import-sort/imports": [
+        "warn",
+        {
+          groups: [
+            ["^\\u0000"],
+            ["^(?!@repo/)@?\\w"],
+            ["^@repo/"],
+            ["^@/"],
+            ["^\\.\\./"],
+            ["^\\./"],
+          ],
+        },
+      ],
+      "simple-import-sort/exports": "warn",
       "@typescript-eslint/no-unused-vars": [
         "warn",
         {

@@ -1,5 +1,6 @@
 import { Temporal } from "temporal-polyfill";
 import { describe, expect, it } from "vitest";
+
 import { cycleStats } from "./cycles";
 
 const cycle = (periodLength: number, length: number | null) => {

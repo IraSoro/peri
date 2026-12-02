@@ -1,7 +1,10 @@
-import { DayPicker } from "react-day-picker";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { DayPicker } from "react-day-picker";
+
 import { IconButton } from "@/ui/IconButton";
+
 import type { WeekStart } from "../settings";
+
 import { calendarClassNames } from "./calendarClassNames";
 
 type CalendarHeaderProps = {

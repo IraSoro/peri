@@ -1,4 +1,5 @@
 import { CircleQuestionMark, Settings, Undo2 } from "lucide-react";
+
 import { Button } from "@/ui/Button";
 import {
   Dialog,
@@ -8,7 +9,8 @@ import {
 } from "@/ui/Dialog";
 import { IconButton } from "@/ui/IconButton";
 import { Typography } from "@/ui/Typography";
-import { WEEK_STARTS, useSettings } from "../settings";
+
+import { useSettings, WEEK_STARTS } from "../settings";
 
 const VIEW_HELP = [
   {

@@ -1,4 +1,5 @@
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
+
 import { manifest as medianMenstruationManifest } from "@/algorithms/median-menstruation/manifest";
 import { manifest as medianOvulationManifest } from "@/algorithms/median-ovulation/manifest";
 import { manifest as calendarAppManifest } from "@/apps/Calendar/manifest";

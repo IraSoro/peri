@@ -1,14 +1,15 @@
+import { useGesture } from "@use-gesture/react";
+import useEmblaCarousel from "embla-carousel-react";
 import {
   createContext,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
-  type RefObject,
 } from "react";
-import { useGesture } from "@use-gesture/react";
-import useEmblaCarousel from "embla-carousel-react";
+
 import { DuplicatePagerViewportError, OutsideProviderError } from "./errors";
 
 type PagerContextProps = {

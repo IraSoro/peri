@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { AlgorithmManifest } from "@repo/config-schema/config-v2.schema";
-import { Service as StoreService } from "@/services/store/service";
-import { Stub } from "@/services/store/backends/stub";
-import { initEmptyConfig } from "@/services/store/migrate";
+
 import { Service as AlgorithmsService } from "@/services/algorithms/service";
 import type { AlgorithmEntry } from "@/services/algorithms/types";
 import { Service as AppsService } from "@/services/apps/service";
 import { Service as CyclesService } from "@/services/cycles/service";
+import { Stub } from "@/services/store/backends/stub";
+import { initEmptyConfig } from "@/services/store/migrate";
+import { Service as StoreService } from "@/services/store/service";
+
 import { Service } from "./service";
 
 const JAN_1 = "2025-01-01T00:00:00.000Z";

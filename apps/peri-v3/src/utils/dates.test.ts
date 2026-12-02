@@ -1,6 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toLocalDate, localDateToTimestamp, toUtcDate } from "./dates";
+
+import { localDateToTimestamp, toLocalDate, toUtcDate } from "./dates";
 
 describe("toUtcDate and toLocalDate", () => {
   afterEach(() => {

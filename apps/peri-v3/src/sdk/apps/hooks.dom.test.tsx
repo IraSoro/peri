@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { service as store } from "@/services/store/service";
-import { useAppData } from "./hooks";
-import { AppContext } from "../shared/AppContext";
+
 import type { AppContextValue } from "../shared/AppContext";
+import { AppContext } from "../shared/AppContext";
+
+import { useAppData } from "./hooks";
 
 const internal: AppContextValue = {
   id: "test",

@@ -1,8 +1,8 @@
 import { manifest as calendarAppManifest } from "@/apps/Calendar/manifest";
-import { PageLayout } from "@/host/layouts/PageLayout";
 import { AppSlot } from "@/host/AppSlot";
-import { Typography } from "@/ui/Typography";
 import { useActivePageId, useHideHeaderMenuButton } from "@/host/hooks";
+import { PageLayout } from "@/host/layouts/PageLayout";
+import { Typography } from "@/ui/Typography";
 
 export const SetupPage = () => {
   const activePageId = useActivePageId();

@@ -1,3 +1,4 @@
+import { Menu } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -5,8 +6,9 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Menu } from "lucide-react";
+
 import { IconButton } from "@/ui/IconButton";
+
 import { OutsideProviderError } from "./errors";
 
 type MenuButtonEntry = {

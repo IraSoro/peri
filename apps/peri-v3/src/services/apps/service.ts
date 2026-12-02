@@ -1,6 +1,8 @@
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
-import { service as store } from "@/services/store/service";
+
 import type { Service as StoreService } from "@/services/store/service";
+import { service as store } from "@/services/store/service";
+
 import type { AppData, AppEntry, AppOperationResult } from "./types";
 
 class UnknownAppError extends Error {}

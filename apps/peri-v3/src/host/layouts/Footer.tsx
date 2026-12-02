@@ -5,7 +5,9 @@ import {
   useMemo,
   useState,
 } from "react";
+
 import { Loader } from "@/ui/Loader";
+
 import { OutsideProviderError } from "./errors";
 
 type LoaderEntry = {

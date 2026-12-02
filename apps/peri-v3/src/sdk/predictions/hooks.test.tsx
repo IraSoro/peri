@@ -1,9 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
 import { PermissionError } from "../apps/errors";
-import { usePredictions } from "./hooks";
-import { AppContext } from "../shared/AppContext";
 import type { AppContextValue } from "../shared/AppContext";
+import { AppContext } from "../shared/AppContext";
+
+import { usePredictions } from "./hooks";
 
 function Predictions() {
   return <p>{usePredictions().menstruation.length}</p>;

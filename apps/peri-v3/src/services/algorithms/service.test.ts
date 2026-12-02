@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { AlgorithmManifest } from "@repo/config-schema/config-v2.schema";
-import { Service as StoreService } from "@/services/store/service";
+
 import { Stub } from "@/services/store/backends/stub";
 import { initEmptyConfig } from "@/services/store/migrate";
+import { Service as StoreService } from "@/services/store/service";
+
 import { Service } from "./service";
 import type { AlgorithmInput, AlgorithmOutput } from "./types";
 

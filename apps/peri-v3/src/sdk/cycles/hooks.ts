@@ -1,10 +1,13 @@
 import { useMemo } from "react";
+
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
-import { toLocalDate, localDateToTimestamp } from "@/utils/dates";
 import { service as cycles } from "@/services/cycles/service";
 import type { CycleInput } from "@/services/cycles/types";
+import { localDateToTimestamp, toLocalDate } from "@/utils/dates";
+
 import { InternalOnlyError } from "../apps/errors";
 import { useAccess } from "../shared/useAccess";
+
 import type { Cycle, Period } from "./types";
 
 const toLocalPeriod = (cycle: CycleInput): Period => {

@@ -1,6 +1,8 @@
+import "@/tailwind.css";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@/tailwind.css";
+
 import { NoDataError } from "@/sdk/apps/errors";
 
 async function bootstrap() {

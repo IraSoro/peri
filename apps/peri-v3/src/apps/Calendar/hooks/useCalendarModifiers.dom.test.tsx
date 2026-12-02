@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { Temporal } from "temporal-polyfill";
 import { renderHook } from "@testing-library/react";
+import { Temporal } from "temporal-polyfill";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { useCalendarModifiers } from "./useCalendarModifiers";
 
 const predictions = vi.hoisted(() => {

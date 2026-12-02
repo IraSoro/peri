@@ -1,4 +1,5 @@
 import { Temporal } from "temporal-polyfill";
+
 import type { Period } from "@/sdk/cycles/types";
 
 const periodLastDay = (period: Period): Temporal.PlainDate => {

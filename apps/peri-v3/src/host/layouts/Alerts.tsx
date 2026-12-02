@@ -7,7 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Alert, type AlertAction, type AlertType } from "@/ui/Alert";
+
 import { OutsideProviderError } from "./errors";
 
 /** How long an alert without actions stays, one with actions waits for a choice */

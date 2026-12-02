@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
+
 import { Button } from "./Button";
 import { Typography } from "./Typography";
 

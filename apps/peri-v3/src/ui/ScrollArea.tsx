@@ -1,4 +1,5 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react";
+
 import { cn } from "@/utils/cn";
 
 export type ScrollAreaProps = ScrollAreaPrimitive.Root.Props;

@@ -1,9 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { useCycles } from "@/sdk/cycles/hooks";
+
 import { useAlert, useShowFooterLoader } from "@/host/hooks";
-import { toLocalDate } from "@/utils/dates";
+import { useCycles } from "@/sdk/cycles/hooks";
 import type { Period } from "@/sdk/cycles/types";
+import { toLocalDate } from "@/utils/dates";
+
 import { isMarked, markDay, toggleDay, unmarkDay } from "../domain/periods";
 
 type PaintMode = "add" | "remove";

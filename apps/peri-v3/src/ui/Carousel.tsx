@@ -1,3 +1,6 @@
+import useEmblaCarousel, {
+  type UseEmblaCarouselType,
+} from "embla-carousel-react";
 import {
   createContext,
   useCallback,
@@ -5,9 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from "embla-carousel-react";
+
 import { cn } from "@/utils/cn";
 
 type CarouselApi = UseEmblaCarouselType[1];

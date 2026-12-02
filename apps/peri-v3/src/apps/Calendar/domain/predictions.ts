@@ -1,4 +1,5 @@
 import { Temporal } from "temporal-polyfill";
+
 import type { PredictedDays } from "@/sdk/predictions/types";
 
 /**

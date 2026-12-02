@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+
 import type { App } from "@repo/config-schema/config-v2.schema";
 
 export type AppData = App["data"];

@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
+import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
-import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { service as cycles } from "@/services/cycles/service";
-import { useCycles } from "./hooks";
-import { AppContext } from "../shared/AppContext";
+
 import type { AppContextValue } from "../shared/AppContext";
+import { AppContext } from "../shared/AppContext";
+
+import { useCycles } from "./hooks";
 
 const internal: AppContextValue = {
   id: "test",

@@ -1,23 +1,25 @@
-import { service as algorithms } from "@/services/algorithms/service";
-import type { Service as AlgorithmsService } from "@/services/algorithms/service";
-import type { AlgorithmEntry } from "@/services/algorithms/types";
-import { service as apps } from "@/services/apps/service";
-import type { Service as AppsService } from "@/services/apps/service";
-import type { AppEntry } from "@/services/apps/types";
-import { service as store } from "@/services/store/service";
-import type { Service as StoreService } from "@/services/store/service";
 import type {
   AlgorithmManifest,
   AppManifest,
   ConfigV2,
 } from "@repo/config-schema/config-v2.schema";
+
+import type { Service as AlgorithmsService } from "@/services/algorithms/service";
+import { service as algorithms } from "@/services/algorithms/service";
+import type { AlgorithmEntry } from "@/services/algorithms/types";
+import type { Service as AppsService } from "@/services/apps/service";
+import { service as apps } from "@/services/apps/service";
+import type { AppEntry } from "@/services/apps/types";
+import type { Service as StoreService } from "@/services/store/service";
+import { service as store } from "@/services/store/service";
+
+import { removeOvulationOnPeriodDays, trimToLoggedPeriod } from "./correct";
 import type {
   CoreData,
   CoreOperationResult,
-  PredictionType,
   PredictionCorrector,
+  PredictionType,
 } from "./types";
-import { trimToLoggedPeriod, removeOvulationOnPeriodDays } from "./correct";
 
 /**
  * Ties the other services together: registers algorithms and apps, keeps

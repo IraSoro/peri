@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { Service as StoreService } from "@/services/store/service";
-import { Stub } from "@/services/store/backends/stub";
-import { initEmptyConfig } from "@/services/store/migrate";
+
 import { Service as AlgorithmsService } from "@/services/algorithms/service";
 import { Service as AppsService } from "@/services/apps/service";
-import { Service as CyclesService } from "@/services/cycles/service";
 import { Service as CoreService } from "@/services/core/service";
+import { Service as CyclesService } from "@/services/cycles/service";
+import { Stub } from "@/services/store/backends/stub";
+import { initEmptyConfig } from "@/services/store/migrate";
+import { Service as StoreService } from "@/services/store/service";
+
 import { createAlgorithmApi } from "./api";
 import type {
   CommunityAlgorithmInput,
