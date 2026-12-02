@@ -1,4 +1,4 @@
-import type { InternalAlgorithmManifest } from "@/lib/sdk/algorithms/types";
+import type { InternalAlgorithmManifest } from "@/sdk/algorithms/types";
 
 export const manifest: InternalAlgorithmManifest = {
   manifest_version: 1,

@@ -1,12 +1,9 @@
 import { median as esMedian } from "es-toolkit/math";
 import { Temporal } from "temporal-polyfill";
 import type { Cycle } from "@repo/config-schema/config-v2.schema";
-import { defineInternalAlgorithm } from "@/lib/sdk/algorithms/api";
-import { instantToTimestamp } from "@/lib/utils/dates";
-import type {
-  AlgorithmInput,
-  AlgorithmOutput,
-} from "@/services/algorithms/types";
+import { defineInternalAlgorithm } from "@/sdk/algorithms/api";
+import { instantToTimestamp } from "@/utils/dates";
+import type { AlgorithmInput, AlgorithmOutput } from "@/sdk/algorithms/types";
 import { manifest } from "./manifest";
 
 const FUTURE_CYCLES = 6;

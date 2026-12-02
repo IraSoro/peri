@@ -1,13 +1,13 @@
 import { Temporal } from "temporal-polyfill";
-import { defineInternalApp } from "@/lib/sdk/apps/api";
-import { NoDataError } from "@/lib/sdk/apps/errors";
-import { useCycles } from "@/lib/sdk/cycles/hooks";
+import { defineInternalApp } from "@/sdk/apps/api";
+import { NoDataError } from "@/sdk/apps/errors";
+import { useCycles } from "@/sdk/cycles/hooks";
 import {
   useCurrentPhase,
   useExpectedPeriodStart,
-} from "@/lib/sdk/predictions/hooks";
-import type { Cycle } from "@/lib/sdk/cycles/types";
-import type { Phase } from "@/lib/sdk/predictions/types";
+} from "@/sdk/predictions/hooks";
+import type { Cycle } from "@/sdk/cycles/types";
+import type { Phase } from "@/sdk/predictions/types";
 import { PeriodCountdown } from "./components/PeriodCountdown";
 import { PeriodInfo } from "./components/PeriodInfo";
 import { periodStatus } from "./domain/status";

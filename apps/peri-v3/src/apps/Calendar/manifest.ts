@@ -1,4 +1,4 @@
-import type { InternalAppManifest } from "@/lib/sdk/apps/types";
+import type { InternalAppManifest } from "@/sdk/apps/types";
 
 export const manifest: InternalAppManifest = {
   manifest_version: 1,

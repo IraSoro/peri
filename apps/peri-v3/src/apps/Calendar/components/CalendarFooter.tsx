@@ -1,13 +1,13 @@
 import { CircleQuestionMark, Settings, Undo2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/ui/Button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTrigger,
-} from "@/components/ui/Dialog";
-import { IconButton } from "@/components/ui/IconButton";
-import { Typography } from "@/components/ui/Typography";
+} from "@/ui/Dialog";
+import { IconButton } from "@/ui/IconButton";
+import { Typography } from "@/ui/Typography";
 import { WEEK_STARTS, useSettings } from "../settings";
 
 const VIEW_HELP = [

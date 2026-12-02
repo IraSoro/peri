@@ -1,6 +1,6 @@
 import { mean } from "es-toolkit/math";
 import type { Temporal } from "temporal-polyfill";
-import type { Cycle } from "@/lib/sdk/cycles/types";
+import type { Cycle } from "@/sdk/cycles/types";
 
 export type CycleStats = {
   /** Average cycle length in days and the largest deviation from it */

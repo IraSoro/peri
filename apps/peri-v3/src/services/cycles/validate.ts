@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import { utcDaysBetween, normalizeTimestamp } from "@/lib/utils/dates";
+import { utcDaysBetween, normalizeTimestamp } from "@/utils/dates";
 import type { CycleInput, ValidateOperation } from "./types";
 
 export const isList: ValidateOperation = (data: unknown) => {

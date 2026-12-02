@@ -1,6 +1,6 @@
 import type { Temporal } from "temporal-polyfill";
-import type { Cycle } from "@/lib/sdk/cycles/types";
-import type { Phase } from "@/lib/sdk/predictions/types";
+import type { Cycle } from "@/sdk/cycles/types";
+import type { Phase } from "@/sdk/predictions/types";
 
 const daysBetween = (from: Temporal.PlainDate, to: Temporal.PlainDate) => {
   return from.until(to, { largestUnit: "days" }).days;

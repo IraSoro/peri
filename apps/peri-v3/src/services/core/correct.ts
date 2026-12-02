@@ -1,4 +1,4 @@
-import { toUtcDate } from "@/lib/utils/dates";
+import { toUtcDate } from "@/utils/dates";
 import type { PredictionCorrector } from "./types";
 
 /**

@@ -1,5 +1,5 @@
-import { Typography } from "@/components/ui/Typography";
-import type { Phase } from "@/lib/sdk/predictions/types";
+import { Typography } from "@/ui/Typography";
+import type { Phase } from "@/sdk/predictions/types";
 
 export const PeriodCountdown = ({
   phase,

@@ -6,7 +6,7 @@ import { usePeriodStart } from "./usePeriodStart";
 
 const today = Temporal.Now.plainDateISO();
 
-vi.mock("@/lib/sdk/predictions/hooks", () => {
+vi.mock("@/sdk/predictions/hooks", () => {
   return {
     // The period was expected 12 days ago and lasts 5 days
     usePredictions: () => {

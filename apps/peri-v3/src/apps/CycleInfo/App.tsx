@@ -1,15 +1,15 @@
 import { Temporal } from "temporal-polyfill";
-import { defineInternalApp } from "@/lib/sdk/apps/api";
-import { NoDataError } from "@/lib/sdk/apps/errors";
-import { useCycles } from "@/lib/sdk/cycles/hooks";
-import { useCyclePhases } from "@/lib/sdk/predictions/hooks";
-import type { Cycle } from "@/lib/sdk/cycles/types";
-import { Typography } from "@/components/ui/Typography";
+import { defineInternalApp } from "@/sdk/apps/api";
+import { NoDataError } from "@/sdk/apps/errors";
+import { useCycles } from "@/sdk/cycles/hooks";
+import { useCyclePhases } from "@/sdk/predictions/hooks";
+import type { Cycle } from "@/sdk/cycles/types";
+import { Typography } from "@/ui/Typography";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/Collapsible";
+} from "@/ui/Collapsible";
 import { Capsule, CapsuleList } from "./components/Capsules";
 import { Legend } from "./components/Legend";
 import { CycleSummary } from "./components/CycleSummary";

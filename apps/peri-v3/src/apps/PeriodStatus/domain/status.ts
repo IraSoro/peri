@@ -1,5 +1,5 @@
 import type { Temporal } from "temporal-polyfill";
-import type { Cycle } from "@/lib/sdk/cycles/types";
+import type { Cycle } from "@/sdk/cycles/types";
 
 export const periodStatus = (
   current: Cycle,
