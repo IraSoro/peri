@@ -8,6 +8,7 @@ pnpm workspace with Turborepo.
 | `apps/peri-v2`           | The released app (Ionic, React 18). Has its own `AGENTS.md`                       |
 | `packages/config-schema` | The JSON schema of the stored config and its generated types                      |
 | `packages/design-tokens` | Design tokens shared by the apps                                                  |
+| `docs`                   | Any documents about the project                                                   |
 
 Read the `AGENTS.md` of the app you work in. Its rules come first for that app.
 
