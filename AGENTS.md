@@ -22,6 +22,7 @@ Run them from the root, or `pnpm exec` / `pnpm <script>` inside the package.
 ## Rules for everyone
 
 - Do not commit, push or open a pull request unless asked.
+- Put plans in `docs/`. Do not commit a plan unless asked.
 - Ask before adding or upgrading a dependency.
 - Do not start a dev server. The owner runs one.
 - Do not edit generated files by hand (`packages/config-schema/generated`, `dist`).
