@@ -1,9 +1,4 @@
-import type {
-  AlgorithmManifest,
-  ConfigV2,
-} from "@repo/config-schema/config-v2.schema";
-
-export type PredictionType = AlgorithmManifest["type"];
+import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
 
 export type CoreErrorCode =
   | "unknown_algorithm"
@@ -14,10 +9,6 @@ export type CoreErrorCode =
 
 export type CoreOperationResult =
   { ok: true } | { ok: false; error: { code: CoreErrorCode; message: string } };
-
-export interface CoreData {
-  active_algorithms?: Partial<Record<PredictionType, string>>;
-}
 
 export type PredictionCorrector = (
   predictions: ConfigV2["predictions"],

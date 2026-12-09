@@ -3,7 +3,7 @@ import { Temporal } from "temporal-polyfill";
 import type { ConfigV2, Cycle } from "@repo/config-schema/config-v2.schema";
 import { validateConfigV1 } from "@repo/config-schema/validate-config-v1";
 
-import type { CoreData } from "@/services/core/types";
+import type { CoreData } from "@/services/store/types";
 import { instantToTimestamp } from "@/utils/dates";
 
 import { createDefaultConfig, createEmptyConfig } from "./defaults";
@@ -113,6 +113,8 @@ export const initDefaults: MigrateOperation = (data: unknown) => {
           ...coreData,
           active_algorithms:
             coreData.active_algorithms ?? defaultData.active_algorithms,
+          pages: coreData.pages ?? defaultData.pages,
+          initialized: coreData.initialized ?? (config.cycles?.length ?? 0) > 0,
         },
       },
       algorithms: config.algorithms?.length

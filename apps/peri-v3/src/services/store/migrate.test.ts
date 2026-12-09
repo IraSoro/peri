@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
 
+import type { CoreData } from "@/services/store/types";
+
 import { createDefaultConfig } from "./defaults";
 import { initDefaults, v1ToV2 } from "./migrate";
 
@@ -107,10 +109,44 @@ describe("initDefaults", () => {
     const config = createDefaultConfig();
     config.apps = config.apps.slice(0, 1);
     config.algorithms = config.algorithms.slice(0, 1);
-    config.core.data = { active_algorithms: {} };
+    config.core.data = { active_algorithms: {}, pages: [], initialized: false };
 
     const res = initDefaults(config);
 
     expect(res).toEqual({ ok: true, data: config });
+  });
+
+  it("gives the default pages to a config saved before pages existed", () => {
+    const config = createDefaultConfig();
+    config.core.data = { active_algorithms: {} };
+
+    const res = initDefaults(config);
+
+    const data = res.ok
+      ? ((res.data as ConfigV2).core.data as CoreData)
+      : undefined;
+    expect(data?.pages).toEqual(
+      (createDefaultConfig().core.data as CoreData).pages,
+    );
+  });
+
+  it("treats a config that already has cycles as initialized", () => {
+    const config = createDefaultConfig();
+    config.core.data = { active_algorithms: {}, pages: [] };
+    config.cycles = [
+      {
+        start_date: "2025-01-01T00:00:00.000Z",
+        end_date: null,
+        period_length: 5,
+        cycle_length: null,
+      },
+    ];
+
+    const res = initDefaults(config);
+
+    const data = res.ok
+      ? ((res.data as ConfigV2).core.data as CoreData)
+      : undefined;
+    expect(data?.initialized).toBe(true);
   });
 });

@@ -7,13 +7,13 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { PagerViewport } from "./PagerProvider";
 
-export type Page = {
+export type PageItem = {
   id: string;
   content: React.ReactNode;
 };
 
 type HostAppLayoutProps = {
-  pages: Page[];
+  pages: PageItem[];
 };
 
 export const HostAppLayout = ({ pages }: HostAppLayoutProps) => {

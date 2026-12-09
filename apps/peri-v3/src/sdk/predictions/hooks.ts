@@ -10,7 +10,7 @@ import { useCycles } from "@/sdk/cycles/hooks";
 import type { Cycle } from "@/sdk/cycles/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as algorithms } from "@/services/algorithms/service";
-import type { CoreData, PredictionType } from "@/services/core/types";
+import type { CoreData, PredictionType } from "@/services/store/types";
 import { toLocalDate } from "@/utils/dates";
 
 import { useAccess } from "../shared/useAccess";

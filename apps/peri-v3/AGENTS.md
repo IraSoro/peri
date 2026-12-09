@@ -27,8 +27,9 @@ A DOM test starts with `// @vitest-environment jsdom` and is named
 main.tsx, App.tsx    start of the app and the provider tree
 host/                the platform: our shell around the apps
   layouts/           Header, Footer, PagerProvider, Alerts, HostAppLayout
-  pages/             the pages of the shell
   AppSlot.tsx        renders an app by id, with its permissions
+  AppPage.tsx        a page of the config: its apps one under another
+  WelcomeFlow.tsx    the pages a new user sees first
   hooks.ts           host hooks (alerts, footer loader, header button)
 sdk/                 the public API for apps: hooks and define functions
   apps/ algorithms/ cycles/ predictions/ shared/
@@ -47,7 +48,7 @@ Imports point one way. ESLint checks this (`no-restricted-imports` in
 - `utils` and `ui` import nothing from `host`, `sdk`, `services`, `apps` or `algorithms`.
 - `sdk` imports only `services` and `utils`.
 - `apps` and `algorithms` import `sdk`, `ui`, `utils` and the host hooks
-  (`@/host/hooks`). Never `services`, the host layouts or pages, or another app.
+  (`@/host/hooks`). Never `services`, the host layouts or the host pages, or another app.
   Code that two apps need is copied, it does not go to the SDK.
 - Every folder is a unit that can move to its own package later.
 

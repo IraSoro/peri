@@ -1,23 +1,13 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 
+import { AppPage } from "./host/AppPage";
+import { useAppInitialized, usePages } from "./host/hooks";
 import { AlertProvider } from "./host/layouts/Alerts";
 import { FooterProvider } from "./host/layouts/Footer";
 import { HeaderProvider } from "./host/layouts/Header";
-import { HostAppLayout, type Page } from "./host/layouts/HostAppLayout";
+import { HostAppLayout, type PageItem } from "./host/layouts/HostAppLayout";
 import { PagerProvider } from "./host/layouts/PagerProvider";
-import { FirstPage } from "./host/pages/FirstPage";
-import { InitializationPage } from "./host/pages/InitializationPage";
-import { SecondPage } from "./host/pages/SecondPage";
-import { SetupPage } from "./host/pages/SetupPage";
-import { WelcomePage } from "./host/pages/WelcomePage";
-
-const pages: Page[] = [
-  { id: "welcome", content: <WelcomePage /> },
-  { id: "setup", content: <SetupPage /> },
-  { id: "initialization", content: <InitializationPage /> },
-  { id: "first", content: <FirstPage /> },
-  { id: "second", content: <SecondPage /> },
-];
+import { welcomeFlowPages } from "./host/WelcomeFlow";
 
 function App() {
   // Once an i18n/locale layer exists, drive `dir` from the active locale
@@ -34,16 +24,31 @@ function App() {
   //
   // For now `dir` is set by hand in index.html.
 
+  const configPages = usePages();
+  const [isInitialized] = useAppInitialized();
+
+  const mainFlowPages: PageItem[] = configPages.map((page, index) => {
+    return {
+      id: `page-${index}`,
+      content: <AppPage appIds={page.apps} />,
+    };
+  });
+
+  const appPages = isInitialized ? mainFlowPages : welcomeFlowPages;
+
   const dir = "ltr";
   document.documentElement.dir = dir;
 
   return (
     <DirectionProvider direction={dir}>
-      <PagerProvider pageIds={pages.map((page) => page.id)}>
+      <PagerProvider
+        key={isInitialized ? "main" : "welcome"}
+        pageIds={appPages.map((page) => page.id)}
+      >
         <HeaderProvider>
           <FooterProvider>
             <AlertProvider>
-              <HostAppLayout pages={pages} />
+              <HostAppLayout pages={appPages} />
             </AlertProvider>
           </FooterProvider>
         </HeaderProvider>

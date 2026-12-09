@@ -6,6 +6,7 @@ import { manifest as calendarAppManifest } from "@/apps/Calendar/manifest";
 import { manifest as cycleInfoAppManifest } from "@/apps/CycleInfo/manifest";
 import { manifest as periodStatusAppManifest } from "@/apps/PeriodStatus/manifest";
 import { manifest as phaseInfoAppManifest } from "@/apps/PhaseInfo/manifest";
+import type { CoreData } from "@/services/store/types";
 
 const ALGORITHMS = [medianMenstruationManifest, medianOvulationManifest];
 
@@ -44,7 +45,12 @@ export function createDefaultConfig(): ConfigV2 {
             return [manifest.type, manifest.id];
           }),
         ),
-      },
+        pages: [
+          { apps: [periodStatusAppManifest.id, calendarAppManifest.id] },
+          { apps: [phaseInfoAppManifest.id, cycleInfoAppManifest.id] },
+        ],
+        initialized: false,
+      } satisfies CoreData,
     },
     algorithms: ALGORITHMS.map((manifest) => {
       return { manifest: { ...manifest, source: "internal", permissions: [] } };
