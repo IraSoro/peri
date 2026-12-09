@@ -12,14 +12,10 @@ import { service as apps } from "@/services/apps/service";
 import type { AppEntry } from "@/services/apps/types";
 import type { Service as StoreService } from "@/services/store/service";
 import { service as store } from "@/services/store/service";
+import type { CoreData, PredictionType } from "@/services/store/types";
 
 import { removeOvulationOnPeriodDays, trimToLoggedPeriod } from "./correct";
-import type {
-  CoreData,
-  CoreOperationResult,
-  PredictionCorrector,
-  PredictionType,
-} from "./types";
+import type { CoreOperationResult, PredictionCorrector } from "./types";
 
 /**
  * Ties the other services together: registers algorithms and apps, keeps
@@ -240,6 +236,25 @@ export class Service {
     }
 
     return this.#recompute();
+  }
+
+  /** Marks the first run of the app as finished */
+  async setInitialized(): Promise<CoreOperationResult> {
+    const res = await this.#store.update((config) => {
+      const data: CoreData = config.core.data;
+      return {
+        ...config,
+        core: { ...config.core, data: { ...data, initialized: true } },
+      };
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: { code: "invalid_data", message: res.error.message },
+      };
+    }
+
+    return { ok: true };
   }
 
   /** Recalculates and saves the predictions. The result is the first failure */

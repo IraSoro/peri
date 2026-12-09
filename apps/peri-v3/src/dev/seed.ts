@@ -1,6 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 
 import type { Phase } from "@/sdk/predictions/types";
+import { service as core } from "@/services/core/service";
 import { service as cycles } from "@/services/cycles/service";
 import { localDateToTimestamp } from "@/utils/dates";
 
@@ -107,6 +108,8 @@ if (sinceStart !== null) {
       };
     });
   });
+  // A seeded user skips the first run
+  await core.setInitialized();
   console.info(
     `[seed] ${periodIn ?? seed}: ${res.ok ? "ok" : res.error.message}`,
   );

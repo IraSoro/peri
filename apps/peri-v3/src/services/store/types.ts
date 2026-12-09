@@ -1,3 +1,5 @@
+import type { AlgorithmManifest } from "@repo/config-schema/config-v2.schema";
+
 type StoreErrorCode = "invalid_config" | "invalid_migration";
 
 export type StoreOperationResult =
@@ -17,4 +19,16 @@ export type StoreListener = () => void;
 export interface StoreBackend {
   read(): Promise<unknown>;
   write(data: unknown): Promise<void>;
+}
+
+export type PredictionType = AlgorithmManifest["type"];
+
+export interface PageConfig {
+  apps: string[];
+}
+
+export interface CoreData {
+  active_algorithms?: Partial<Record<PredictionType, string>>;
+  pages?: PageConfig[];
+  initialized?: boolean;
 }
