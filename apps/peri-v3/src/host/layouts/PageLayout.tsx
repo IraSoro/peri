@@ -1,34 +1,29 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
+import { cn } from "@/utils/cn";
+
 const pageLayoutContentVariants = cva("flex w-full flex-col items-center", {
   variants: {
     justify: {
       start: "",
       center: "my-auto",
     },
-    gap: {
-      none: "gap-0",
-      sm: "gap-1 md:gap-2",
-      md: "gap-2 md:gap-4",
-      lg: "gap-4 md:gap-6",
-      xl: "gap-6 md:gap-8",
-      "2xl": "gap-8 md:gap-10",
-    },
   },
   defaultVariants: {
     justify: "start",
-    gap: "md",
   },
 });
 
 type PageLayout = VariantProps<typeof pageLayoutContentVariants> &
   Pick<ComponentProps<"div">, "children">;
 
-export const PageLayout = ({ justify, gap, children }: PageLayout) => {
+export const PageLayout = ({ justify, children }: PageLayout) => {
   return (
     <div className="flex min-h-full w-full flex-col ps-6 pe-6 pt-10 pb-11 md:pt-14 md:pb-14">
-      <div className={pageLayoutContentVariants({ justify, gap })}>
+      <div
+        className={cn("gap-4 md:gap-6", pageLayoutContentVariants({ justify }))}
+      >
         {children}
       </div>
     </div>

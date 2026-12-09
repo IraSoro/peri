@@ -5,7 +5,7 @@ import { PageLayout } from "@/host/layouts/PageLayout";
 
 export const FirstPage = () => {
   return (
-    <PageLayout gap="xl">
+    <PageLayout>
       <AppSlot id={periodStatusAppManifest.id} />
       <AppSlot id={calendarAppManifest.id} />
     </PageLayout>

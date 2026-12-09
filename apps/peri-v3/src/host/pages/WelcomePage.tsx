@@ -8,11 +8,11 @@ export const WelcomePage = () => {
   useHideHeaderMenuButton(activePageId === "welcome");
 
   return (
-    <PageLayout justify="center" gap="none">
+    <PageLayout justify="center">
       <Typography size={9} weight="bold" color="gradient">
         Welcome to
+        <Logo variant="lockup" size={4} />
       </Typography>
-      <Logo variant="lockup" size={4} />
     </PageLayout>
   );
 };
