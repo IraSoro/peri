@@ -16,7 +16,7 @@ export type CoreOperationResult =
   { ok: true } | { ok: false; error: { code: CoreErrorCode; message: string } };
 
 export interface CoreData {
-  active_algorithms?: Record<string, string>;
+  active_algorithms?: Partial<Record<PredictionType, string>>;
 }
 
 export type PredictionCorrector = (
