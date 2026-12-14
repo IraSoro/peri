@@ -10,7 +10,10 @@ export const Accordion = ({ className, ...props }: AccordionProps) => {
   return (
     <AccordionPrimitive.Root
       {...props}
-      className={cn("flex flex-col rounded-xl border p-3 md:p-4", className)}
+      className={cn(
+        "border-base-primary flex flex-col rounded-xl border p-3 md:p-4",
+        className,
+      )}
     />
   );
 };

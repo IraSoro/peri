@@ -4,7 +4,7 @@ import type { Phase } from "@/sdk/predictions/types";
 import { Typography } from "@/ui/Typography";
 
 const badgeVariants = cva(
-  "rounded-2xl border-1 md:border-2 pt-0.5 pb-0.5 pe-2.5 ps-2.5 font-bold flex items-center justify-center text-center text-sm md:text-base lg:text-md",
+  "rounded-2xl border pt-0.5 pb-0.5 pe-2.5 ps-2.5 font-bold flex items-center justify-center text-center text-sm md:text-base lg:text-md",
   {
     variants: {
       color: {

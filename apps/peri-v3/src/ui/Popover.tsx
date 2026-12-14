@@ -29,7 +29,7 @@ export const PopoverContent = ({
         <PopoverPrimitive.Popup
           {...props}
           className={cn(
-            "border-base-ternary bg-base-bg text-base-primary max-w-64 rounded-xl border-2 p-3 text-sm md:max-w-80 md:p-4 md:text-base",
+            "border-base-ternary bg-base-bg text-base-primary max-w-64 rounded-xl border p-3 text-sm md:max-w-80 md:p-4 md:text-base",
             className,
           )}
         />
