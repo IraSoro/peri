@@ -90,7 +90,7 @@ const FallbackCard = ({
   children: ReactNode;
 }) => {
   return (
-    <div className="border-base-ternary flex w-full flex-col gap-4 rounded-xl border-2 p-4 md:gap-6 md:border-3 md:p-6">
+    <div className="border-base-ternary flex w-full flex-col gap-4 rounded-xl border p-4 md:gap-6 md:p-6">
       <Typography size={4} weight="bold">
         {title}
       </Typography>

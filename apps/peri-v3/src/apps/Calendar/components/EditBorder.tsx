@@ -14,7 +14,7 @@ export const EditBorder = ({ drawn, drawMs }: EditBorderProps) => {
   return (
     <svg
       aria-hidden
-      className="pointer-events-none absolute -inset-0.5 h-[calc(100%+4px)] w-[calc(100%+4px)] md:-inset-0.75 md:h-[calc(100%+6px)] md:w-[calc(100%+6px)]"
+      className="pointer-events-none absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)]"
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
@@ -30,17 +30,17 @@ export const EditBorder = ({ drawn, drawMs }: EditBorderProps) => {
       </defs>
       <rect
         className={cn(
-          "fill-none stroke-2 transition-opacity [rx:12px] md:stroke-3 md:[rx:16px]",
+          "fill-none stroke-1 transition-opacity [rx:11.5px] md:[rx:15.5px]",
           drawn ? "ease-in" : "ease-out",
         )}
         style={{
           stroke: `url(#${gradientId})`,
           opacity: drawn ? 1 : 0,
           transitionDuration: `${drawn ? drawMs : BORDER_BACK_MS}ms`,
-          x: 1,
-          y: 1,
-          width: "calc(100% - 2px)",
-          height: "calc(100% - 2px)",
+          x: 0.5,
+          y: 0.5,
+          width: "calc(100% - 1px)",
+          height: "calc(100% - 1px)",
         }}
       />
     </svg>

@@ -49,7 +49,7 @@ export const CalendarApp = () => {
 
   return (
     <div className="flex flex-col gap-2 md:gap-4">
-      <div className="border-base-ternary relative flex aspect-square flex-col rounded-xl border-2 p-2 md:rounded-2xl md:border-3 md:p-4">
+      <div className="border-base-ternary relative flex aspect-square flex-col rounded-xl border p-2 md:rounded-2xl md:p-4">
         <EditBorder
           drawn={editor.editing || holding}
           drawMs={HOLD_MS - HOLD_SHOW_MS}
