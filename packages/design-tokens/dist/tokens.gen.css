@@ -10,12 +10,10 @@
 @theme {
   --color-peri-rose-500: #b96364;
   --color-peri-white: #ffffff;
-  --color-peri-green-400: #5aa471;
   --color-peri-violet-100: #f0ebfb;
   --color-peri-orange-50: #fff3f0;
   --color-peri-terracotta-600: #b76751;
   --color-peri-purple-500: #9c73af;
-  --color-peri-forest-700: #1f6b40;
   --color-peri-rose-200: #fce8eb;
   --color-peri-pink-400: #f35f77;
   --color-peri-gray-50: #fbfbfb;
@@ -23,7 +21,7 @@
   --color-peri-mauve-500: #b87eb3;
   --color-peri-peach-50: #fffbfa;
   --color-peri-gray-200: #c4c4d4;
-  --color-peri-orange-500: #e8673a;
+  --color-peri-orange-500: #eb6600;
   --color-peri-rose-100: #fff0f0;
   --color-peri-gray-100: #c8c8c8;
   --color-peri-green-50: #f0faf4;
@@ -50,15 +48,12 @@
   --color-base-disabled: var(--semantic-base-disabled);
   --color-ovulation-secondary: var(--semantic-ovulation-secondary);
   --color-ovulation-bg: var(--semantic-ovulation-bg);
-  --color-delayed-bg: var(--semantic-delayed-bg);
   --color-base-bg: var(--semantic-base-bg);
   --color-menstrual-secondary: var(--semantic-menstrual-secondary);
-  --color-pregnancyLow-primary: var(--semantic-pregnancyLow-primary);
   --color-gradient-step-3: var(--semantic-gradient-step-3);
   --color-menstrual-primary: var(--semantic-menstrual-primary);
   --color-success-primary: var(--semantic-success-primary);
   --color-info-bg: var(--semantic-info-bg);
-  --color-delayed-primary: var(--semantic-delayed-primary);
   --color-warning-primary-inverse: var(--semantic-warning-primary-inverse);
   --color-info-primary-inverse: var(--semantic-info-primary-inverse);
   --color-gradient-step-2: var(--semantic-gradient-step-2);
@@ -85,7 +80,6 @@
   --color-base-ternary: var(--semantic-base-ternary);
   --color-error-primary-inverse: var(--semantic-error-primary-inverse);
   --color-warning-primary: var(--semantic-warning-primary);
-  --color-pregnancyHigh-primary: var(--semantic-pregnancyHigh-primary);
   --color-follicular-secondary: var(--semantic-follicular-secondary);
   --color-success-bg: var(--semantic-success-bg);
   --color-follicular-primary: var(--semantic-follicular-primary);
@@ -96,15 +90,12 @@
   --semantic-base-disabled: #c8c8c8;
   --semantic-ovulation-secondary: #e8f4f9;
   --semantic-ovulation-bg: #f3fcff;
-  --semantic-delayed-bg: #fffbfa;
   --semantic-base-bg: #ffffff;
   --semantic-menstrual-secondary: #fce8eb;
-  --semantic-pregnancyLow-primary: #5aa471;
   --semantic-gradient-step-3: #d28dab;
   --semantic-menstrual-primary: #f35f77;
   --semantic-success-primary: #568f6d;
   --semantic-info-bg: #f0f4ff;
-  --semantic-delayed-primary: #6b7280;
   --semantic-warning-primary-inverse: #ffffff;
   --semantic-info-primary-inverse: #ffffff;
   --semantic-gradient-step-2: #e79da0;
@@ -121,7 +112,7 @@
   --semantic-base-secondary: #7b7b97;
   --semantic-info-primary: #6c7bc1;
   --semantic-gradient-step-8: #5b5f97;
-  --semantic-luteal-primary: #e8673a;
+  --semantic-luteal-primary: #eb6600;
   --semantic-success-primary-inverse: #ffffff;
   --semantic-ovulation-primary: #299cc7;
   --semantic-base-primary-inverse: #ffffff;
@@ -131,7 +122,6 @@
   --semantic-base-ternary: #c4c4d4;
   --semantic-error-primary-inverse: #ffffff;
   --semantic-warning-primary: #b76751;
-  --semantic-pregnancyHigh-primary: #1f6b40;
   --semantic-follicular-secondary: #f0ebfb;
   --semantic-success-bg: #f0faf4;
   --semantic-follicular-primary: #a67de1;

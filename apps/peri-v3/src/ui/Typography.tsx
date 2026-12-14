@@ -31,7 +31,6 @@ const typographyVariants = cva("", {
       menstrual: "text-menstrual-primary",
       ovulation: "text-ovulation-primary",
       luteal: "text-luteal-primary",
-      delayed: "text-delayed-primary",
       gradient: "peri-gradient-linear bg-clip-text text-transparent",
       action: "text-action-primary",
     },

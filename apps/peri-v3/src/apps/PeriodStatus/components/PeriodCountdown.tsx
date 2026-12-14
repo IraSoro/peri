@@ -16,7 +16,7 @@ export const PeriodCountdown = ({
       <CountdownText
         title="Delay"
         value={formatDays(-daysUntilPeriod)}
-        color="delayed"
+        color="luteal"
       />
     );
   }
@@ -53,7 +53,7 @@ const CountdownText = ({
 }: {
   title: string;
   value: string;
-  color: Phase | "delayed";
+  color: Phase;
 }) => {
   return (
     <div className="flex flex-col gap-1">

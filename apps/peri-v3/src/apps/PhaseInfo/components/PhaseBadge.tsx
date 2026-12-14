@@ -15,7 +15,6 @@ const badgeVariants = cva(
         ovulation:
           "bg-ovulation-bg text-ovulation-primary stroke-ovulation-primary",
         luteal: "bg-luteal-bg text-luteal-primary stroke-luteal-primary",
-        delayed: "bg-delayed-bg text-delayed-primary stroke-delayed-primary",
       },
     },
   },
@@ -51,7 +50,7 @@ export const PhaseBadge = ({
   };
   if (delay !== undefined) {
     if (current) {
-      return <Badge text={`delay ${days(delay)}`} color="delayed" />;
+      return <Badge text={`delay ${days(delay)}`} color="luteal" />;
     }
     return (
       <>
