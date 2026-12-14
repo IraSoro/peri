@@ -1,62 +1,63 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import { Info } from "lucide-react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 import type { Phase } from "@/sdk/predictions/types";
 import { IconButton } from "@/ui/IconButton";
+import {
+  PhaseFollicularIcon,
+  PhaseLutealIcon,
+  PhaseMenstrualIcon,
+  PhaseOvulationIcon,
+} from "@/ui/icons/PhaseIcons";
+import { ChanceHighIcon, ChanceLowIcon } from "@/ui/icons/PregnancyChanceIcons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/Popover";
 import { Typography } from "@/ui/Typography";
-import { cn } from "@/utils/cn";
+
+const phaseIcons: Record<Phase, ComponentType<ComponentProps<"svg">>> = {
+  menstrual: PhaseMenstrualIcon,
+  follicular: PhaseFollicularIcon,
+  ovulation: PhaseOvulationIcon,
+  luteal: PhaseLutealIcon,
+};
+
+const phaseIconColors: Record<Phase, string> = {
+  follicular: "fill-follicular-primary stroke-follicular-primary",
+  menstrual: "fill-menstrual-primary stroke-menstrual-primary",
+  ovulation: "fill-ovulation-primary stroke-ovulation-primary",
+  luteal: "fill-luteal-primary stroke-luteal-primary",
+};
 
 export const PeriodInfo = ({ phase }: { phase: Phase }) => {
   const highChance = phase === "ovulation";
+  const PhaseIcon = phaseIcons[phase];
+  const ChanceIcon = highChance ? ChanceHighIcon : ChanceLowIcon;
   return (
     <div className="flex items-center gap-3 md:gap-4">
-      <PeriodInfoIndicator
+      <PeriodInfoItem
         label={phase}
-        color={phase}
+        icon={<PhaseIcon className={phaseIconColors[phase]} />}
         info="Current phase of the cycle"
       />
-      <PeriodInfoIndicator
+      <PeriodInfoItem
         label={highChance ? "High" : "Low"}
-        color={highChance ? "pregnancyHigh" : "pregnancyLow"}
+        icon={<ChanceIcon className={phaseIconColors[phase]} />}
         info="Chance of getting pregnant"
       />
     </div>
   );
 };
 
-const periodInfoIndicatorVariants = cva("", {
-  variants: {
-    color: {
-      follicular: "bg-follicular-primary",
-      menstrual: "bg-menstrual-primary",
-      ovulation: "bg-ovulation-primary",
-      luteal: "bg-luteal-primary",
-      pregnancyLow: "bg-pregnancyLow-primary",
-      pregnancyHigh: "bg-pregnancyHigh-primary",
-    },
-  },
-});
-
-type PeriodInfoIndicatorProps = {
+type PeriodInfoItemProps = {
   label: string;
   info: string;
-} & VariantProps<typeof periodInfoIndicatorVariants>;
+  icon: ReactNode;
+};
 
-const PeriodInfoIndicator = ({
-  label,
-  color,
-  info,
-}: PeriodInfoIndicatorProps) => {
+const PeriodInfoItem = ({ label, info, icon }: PeriodInfoItemProps) => {
   return (
     <div className="flex gap-0.5 md:gap-1">
-      <div className="flex items-center gap-1 md:gap-2">
-        <div
-          className={cn(
-            "size-3 rounded-full md:size-4",
-            periodInfoIndicatorVariants({ color }),
-          )}
-        />
+      <div className="flex items-center gap-0.5 md:gap-1">
+        {icon}
         <Typography size={2} className="capitalize">
           {label}
         </Typography>
