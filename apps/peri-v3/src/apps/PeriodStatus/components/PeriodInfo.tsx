@@ -2,6 +2,12 @@ import { Info } from "lucide-react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 import type { Phase } from "@/sdk/predictions/types";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTrigger,
+} from "@/ui/Dialog";
 import { IconButton } from "@/ui/IconButton";
 import {
   PhaseFollicularIcon,
@@ -10,7 +16,6 @@ import {
   PhaseOvulationIcon,
 } from "@/ui/icons/PhaseIcons";
 import { ChanceHighIcon, ChanceLowIcon } from "@/ui/icons/PregnancyChanceIcons";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/Popover";
 import { Typography } from "@/ui/Typography";
 
 const phaseIcons: Record<Phase, ComponentType<ComponentProps<"svg">>> = {
@@ -36,12 +41,14 @@ export const PeriodInfo = ({ phase }: { phase: Phase }) => {
       <PeriodInfoItem
         label={phase}
         icon={<PhaseIcon className={phaseIconColors[phase]} />}
-        info="Current phase of the cycle"
+        title="Current phase"
+        info="The part of the cycle you are in now."
       />
       <PeriodInfoItem
         label={highChance ? "High" : "Low"}
         icon={<ChanceIcon className={phaseIconColors[phase]} />}
-        info="Chance of getting pregnant"
+        title="Pregnancy chance"
+        info="How likely you are to get pregnant now."
       />
     </div>
   );
@@ -49,11 +56,12 @@ export const PeriodInfo = ({ phase }: { phase: Phase }) => {
 
 type PeriodInfoItemProps = {
   label: string;
+  title: string;
   info: string;
   icon: ReactNode;
 };
 
-const PeriodInfoItem = ({ label, info, icon }: PeriodInfoItemProps) => {
+const PeriodInfoItem = ({ label, title, info, icon }: PeriodInfoItemProps) => {
   return (
     <div className="flex gap-0.5 md:gap-1">
       <div className="flex items-center gap-0.5 md:gap-1">
@@ -62,16 +70,23 @@ const PeriodInfoItem = ({ label, info, icon }: PeriodInfoItemProps) => {
           {label}
         </Typography>
       </div>
-      <Popover>
-        <PopoverTrigger
+      <Dialog>
+        <DialogTrigger
           render={
             <IconButton size="sm" color="ternary" aria-label={`About ${label}`}>
               <Info />
             </IconButton>
           }
         />
-        <PopoverContent>{info}</PopoverContent>
-      </Popover>
+        <DialogContent>
+          <DialogHeader title={title} />
+          <div className="p-4 pt-0 md:p-6 md:pt-0">
+            <Typography size={2} color="secondary">
+              {info}
+            </Typography>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
