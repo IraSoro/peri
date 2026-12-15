@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 
 import { useAlertsContext } from "@/host/layouts/Alerts";
@@ -27,9 +27,11 @@ interface Props {
  * Renders a registered app by id with its access and an error boundary, so a
  * broken app does not take the screen down and retries when the data changes.
  * An app that throws NoDataError gets the empty state, a failed one the error
- * state. An app with no code gets a placeholder, it is never unregistered because that would delete its data
+ * state. An app with no code gets a placeholder, it is never unregistered because that would delete its data.
+ * It is memoized, so a page that re-renders (for example on a page change)
+ * does not re-render the whole app inside
  */
-export const AppSlot = ({ id }: Props) => {
+export const AppSlot = memo(function AppSlot({ id }: Props) {
   const manifest = useStoreSelector((config) => {
     return config.apps.find((app) => {
       return app.manifest.id === id;
@@ -80,7 +82,7 @@ export const AppSlot = ({ id }: Props) => {
       )}
     </div>
   );
-};
+});
 
 const FallbackCard = ({
   title,
