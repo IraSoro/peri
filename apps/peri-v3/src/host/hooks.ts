@@ -147,3 +147,17 @@ export function useBlockNextPage(blocked: boolean) {
     return () => setBlockNext(false);
   }, [blocked, setBlockNext]);
 }
+
+/** Blocks the swipe to the previous page while `blocked` is true */
+export function useBlockPrevPage(blocked: boolean) {
+  const { setBlockPrev } = usePagerContext();
+
+  useEffect(() => {
+    if (!blocked) {
+      return;
+    }
+
+    setBlockPrev(true);
+    return () => setBlockPrev(false);
+  }, [blocked, setBlockPrev]);
+}

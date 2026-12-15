@@ -17,6 +17,7 @@ type PagerContextProps = {
   activePageId: string;
   canGoNext: boolean;
   canGoPrev: boolean;
+  nextBlocked: boolean;
   setBlockNext: (blocked: boolean) => void;
   setBlockPrev: (blocked: boolean) => void;
   viewportClaimed: RefObject<boolean>;
@@ -207,6 +208,7 @@ export const PagerProvider = ({
         activePageId: pageIds[pageIndex],
         canGoNext: pageIndex < pageIds.length - 1 && !blockNext,
         canGoPrev: pageIndex > 0 && !blockPrev,
+        nextBlocked: blockNext,
         setBlockNext,
         setBlockPrev,
         viewportClaimed,
