@@ -3,6 +3,7 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { AppPage } from "./host/AppPage";
 import { useAppInitialized, usePages } from "./host/hooks";
 import { AlertProvider } from "./host/layouts/Alerts";
+import { FadeTransition } from "./host/layouts/FadeTransition";
 import { FooterProvider } from "./host/layouts/Footer";
 import { HeaderProvider } from "./host/layouts/Header";
 import { HostAppLayout, type PageItem } from "./host/layouts/HostAppLayout";
@@ -26,7 +27,6 @@ function App() {
 
   const configPages = usePages();
   const [isInitialized] = useAppInitialized();
-
   const mainFlowPages: PageItem[] = configPages.map((page, index) => {
     return {
       id: `page-${index}`,
@@ -41,18 +41,20 @@ function App() {
 
   return (
     <DirectionProvider direction={dir}>
-      <PagerProvider
-        key={isInitialized ? "main" : "welcome"}
-        pageIds={appPages.map((page) => page.id)}
-      >
-        <HeaderProvider>
-          <FooterProvider>
-            <AlertProvider>
-              <HostAppLayout pages={appPages} />
-            </AlertProvider>
-          </FooterProvider>
-        </HeaderProvider>
-      </PagerProvider>
+      <FadeTransition id={isInitialized ? "main" : "welcome"}>
+        <PagerProvider
+          key={isInitialized ? "main" : "welcome"}
+          pageIds={appPages.map((page) => page.id)}
+        >
+          <HeaderProvider>
+            <FooterProvider>
+              <AlertProvider>
+                <HostAppLayout pages={appPages} />
+              </AlertProvider>
+            </FooterProvider>
+          </HeaderProvider>
+        </PagerProvider>
+      </FadeTransition>
     </DirectionProvider>
   );
 }

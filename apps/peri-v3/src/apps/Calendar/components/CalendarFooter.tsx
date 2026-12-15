@@ -1,4 +1,4 @@
-import { CircleQuestionMark, Settings, Undo2 } from "lucide-react";
+import { CircleQuestionMark, Settings2, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/ui/Button";
@@ -92,7 +92,7 @@ const CalendarSettings = () => {
       <DialogTrigger
         render={
           <IconButton size="md" color="secondary" aria-label="Settings">
-            <Settings />
+            <Settings2 />
           </IconButton>
         }
       />

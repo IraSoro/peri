@@ -75,7 +75,12 @@ export const Header = () => {
   }
 
   return (
-    <div className="bg-base-bg absolute top-0 z-20 flex min-h-10 w-full items-center justify-center md:min-h-14">
+    <div className="absolute top-0 z-20 flex min-h-10 w-full items-center justify-center md:min-h-14">
+      {/* Blurs the page under the bar, the blur fades out downwards */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 mask-b-from-60% backdrop-blur-[1px]"
+      />
       {/* Left block */}
       <div className="flex h-full items-center justify-center gap-x-2 ps-3">
         {showMenuButton && (

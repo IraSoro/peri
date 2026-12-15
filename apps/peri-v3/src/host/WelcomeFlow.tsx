@@ -7,6 +7,7 @@ import {
   useAppConfigured,
   useAppInitialized,
   useBlockNextPage,
+  useBlockPrevPage,
   useHideHeaderMenuButton,
   useLoader,
 } from "@/host/hooks";
@@ -38,6 +39,7 @@ const SetupPage = () => {
   useHideHeaderMenuButton(activePageId === SETUP_ID);
   const isConfigured = useAppConfigured();
   useBlockNextPage(activePageId === SETUP_ID && !isConfigured);
+  useBlockPrevPage(activePageId === SETUP_ID);
 
   return (
     <PageLayout justify="center">
@@ -54,24 +56,37 @@ const SetupPage = () => {
   );
 };
 
+const INITIALIZATION_MS = 2 * 1000;
+
 const InitializationPage = () => {
   const activePageId = useActivePageId();
+  const active = activePageId === INITIALIZATION_ID;
   const [, setInitialized] = useAppInitialized();
   const loader = useLoader();
-  useHideHeaderMenuButton(activePageId === INITIALIZATION_ID);
+  useHideHeaderMenuButton(active);
+  // NOTE: There is no way on from here, the first run finishes by itself
+  useBlockNextPage(active);
+  useBlockPrevPage(active);
 
   useEffect(() => {
-    if (activePageId !== INITIALIZATION_ID) {
+    if (!active) {
       return;
     }
 
-    void loader.show("Initialization");
-    const timeout = setTimeout(setInitialized, 5 * 1000);
+    let cancelled = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    void loader.show("Initialization").then(() => {
+      if (cancelled) {
+        return;
+      }
+      timeout = setTimeout(setInitialized, INITIALIZATION_MS);
+    });
     return () => {
+      cancelled = true;
       clearTimeout(timeout);
       loader.hide();
     };
-  }, [activePageId, setInitialized, loader]);
+  }, [active, setInitialized, loader]);
 
   return (
     <PageLayout justify="center">
