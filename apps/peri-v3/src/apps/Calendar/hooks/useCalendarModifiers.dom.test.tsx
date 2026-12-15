@@ -46,9 +46,9 @@ afterEach(() => {
 });
 
 describe("useCalendarModifiers", () => {
-  it("does not show predicted days that have passed", () => {
+  it("does not show predicted period days that have passed, ovulation stays", () => {
     // A wrong mark 40 days ago left predictions for 12 days ago and for next
-    // month
+    // month. The ovulation 20 days ago is of the current cycle, so it stays
     predictions.current = {
       menstruation: [...run(-40, 5), ...run(-12, 5), ...run(16, 5)],
       ovulation: [...run(-20, 3), ...run(5, 3)],
@@ -63,7 +63,7 @@ describe("useCalendarModifiers", () => {
     expect(result.current.menstrual(at(-40))).toBe(true);
     expect(result.current.menstrual(at(-12))).toBe(false);
     expect(result.current.menstrual(at(16))).toBe(true);
-    expect(result.current.ovulation(at(-20))).toBe(false);
+    expect(result.current.ovulation(at(-20))).toBe(true);
     expect(result.current.ovulation(at(5))).toBe(true);
   });
 

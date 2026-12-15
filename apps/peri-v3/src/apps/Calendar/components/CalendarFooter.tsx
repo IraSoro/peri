@@ -1,4 +1,5 @@
 import { CircleQuestionMark, Settings, Undo2 } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/ui/Button";
 import {
@@ -9,13 +10,19 @@ import {
 } from "@/ui/Dialog";
 import { IconButton } from "@/ui/IconButton";
 import { Typography } from "@/ui/Typography";
+import { useHeightTransition } from "@/ui/useHeightTransition";
+import { cn } from "@/utils/cn";
 
 import { useSettings, WEEK_STARTS } from "../settings";
 
 const VIEW_HELP = [
   {
     title: "Start editing",
-    text: "Press and hold a day for a moment. A border draws around the calendar and the calendar switches to edit mode.",
+    text: "Tap a day. The calendar switches to edit mode and the day you tapped is marked or cleared.",
+  },
+  {
+    title: "Mark or clear many days",
+    text: "Press and hold a day, then move your finger over the days. If the first day was empty they are marked, if it was marked they are cleared.",
   },
   {
     title: "Log period start",
@@ -42,7 +49,7 @@ const EDIT_HELP = [
   },
   {
     title: "Save or discard",
-    text: "Save keeps your changes, Discard throws them away. Until then every period day is shown as a hollow circle.",
+    text: "Once something is changed, Save keeps your changes and Discard throws them away. Until then every period day is shown as a hollow circle. Undo of every change leaves edit mode.",
   },
 ];
 
@@ -145,11 +152,29 @@ export const CalendarFooter = ({
 }: CalendarFooterProps) => {
   const showUndo = editing && canUndo;
   const showButtons = canMarkToday || !todayShown;
+  const { ref } = useHeightTransition(showButtons, { collapsedHeight: 0 });
+  // NOTE: The buttons stay as they were while the row collapses, so they do
+  // not vanish before the row has shrunk
+  const [shownChips, setShownChips] = useState({ canMarkToday, todayShown });
+  if (
+    showButtons &&
+    (shownChips.canMarkToday !== canMarkToday ||
+      shownChips.todayShown !== todayShown)
+  ) {
+    setShownChips({ canMarkToday, todayShown });
+  }
   return (
-    <div className="flex flex-col gap-3 p-2 md:gap-4 md:p-3">
-      {showButtons ? (
-        <div className="flex gap-2 md:gap-4">
-          {canMarkToday ? (
+    <div className="flex flex-col p-2 md:p-3">
+      <div
+        ref={ref}
+        inert={!showButtons}
+        className={cn(
+          "overflow-hidden transition-opacity duration-200",
+          showButtons ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <div className="flex gap-2 pb-3 md:gap-4 md:pb-4">
+          {shownChips.canMarkToday ? (
             <Button
               size="sm"
               variant="outlined"
@@ -159,26 +184,28 @@ export const CalendarFooter = ({
               Log period start
             </Button>
           ) : null}
-          {todayShown ? null : (
+          {shownChips.todayShown ? null : (
             <Button size="sm" variant="outlined" onClick={onToday}>
               Today
             </Button>
           )}
         </div>
-      ) : null}
-      <div className="flex justify-end gap-2 md:gap-4">
-        {showUndo ? (
-          <IconButton
-            size="md"
-            color="secondary"
-            aria-label="Undo"
-            onClick={onUndo}
-          >
-            <Undo2 />
-          </IconButton>
-        ) : null}
-        <CalendarHelp editing={editing} />
-        <CalendarSettings />
+      </div>
+      <div className="flex items-center justify-between gap-2 md:gap-4">
+        <div className="ms-auto flex gap-2 md:gap-4">
+          {showUndo ? (
+            <IconButton
+              size="md"
+              color="secondary"
+              aria-label="Undo"
+              onClick={onUndo}
+            >
+              <Undo2 />
+            </IconButton>
+          ) : null}
+          <CalendarHelp editing={editing} />
+          <CalendarSettings />
+        </div>
       </div>
     </div>
   );

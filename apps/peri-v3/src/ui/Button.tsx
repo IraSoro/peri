@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/utils/cn";
 
 const buttonVariants = cva(
-  "flex items-center justify-center transition duration-150 active:duration-0",
+  "flex items-center justify-center gap-1.5 transition duration-150 active:duration-0",
   {
     variants: {
       variant: {

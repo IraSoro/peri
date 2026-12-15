@@ -37,6 +37,7 @@ apps/                the built-in apps
 algorithms/          the built-in algorithms
 services/            low-level services and the store, trusting, no permissions
 ui/                  shared UI parts (buttons, dialog, accordion, ...)
+  icons/             our own icons, React components colored with `fill-*` and `stroke-*` classes
 utils/               cn.ts and dates.ts
 dev/                 dev-only helpers (the `?seed=` data)
 assets/              images

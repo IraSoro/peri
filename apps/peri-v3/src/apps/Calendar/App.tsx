@@ -1,18 +1,19 @@
 import { useDirection } from "@base-ui/react/direction-provider";
-import { useState } from "react";
+import { Check, X } from "lucide-react";
 
+import { useAppInitialized } from "@/host/hooks";
 import { defineInternalApp } from "@/sdk/apps/api";
 import { Button } from "@/ui/Button";
 import { LazyMount } from "@/ui/LazyMount";
+import { useHeightTransition } from "@/ui/useHeightTransition";
+import { cn } from "@/utils/cn";
 import { toLocalDate } from "@/utils/dates";
 
 import { CalendarFooter } from "./components/CalendarFooter";
 import { CalendarHeader } from "./components/CalendarHeader";
 import { CalendarSlide } from "./components/CalendarSlide";
-import { EditBorder } from "./components/EditBorder";
 import { useCalendarEdit } from "./hooks/useCalendarEdit";
 import { useCalendarModifiers } from "./hooks/useCalendarModifiers";
-import { HOLD_MS, HOLD_SHOW_MS } from "./hooks/useHold";
 import { useMonthCarousel } from "./hooks/useMonthCarousel";
 import { usePeriodStart } from "./hooks/usePeriodStart";
 import { useStroke } from "./hooks/useStroke";
@@ -20,8 +21,6 @@ import { manifest } from "./manifest";
 import { useSettings } from "./settings";
 
 export const CalendarApp = () => {
-  const [holding, setHolding] = useState(false);
-
   const direction = useDirection();
   const [settings] = useSettings();
   const editor = useCalendarEdit();
@@ -29,16 +28,16 @@ export const CalendarApp = () => {
   const carousel = useMonthCarousel(direction === "rtl" ? "rtl" : "ltr");
   const periodStart = usePeriodStart(editor.periods, editor.editing);
   const startStroke = useStroke();
+  const [initialized] = useAppInitialized();
+  // NOTE: The setup page centers the calendar, so on the first run the room of
+  // Save and Discard is kept, or the page would move when they show up
+  const { ref: actionsRef } = useHeightTransition(
+    editor.canUndo || !initialized,
+    { collapsedHeight: 0 },
+  );
 
   const onDayHold = (date: Date) => {
-    if (!editor.editing) {
-      editor.hold();
-      return;
-    }
     const mode = editor.beginPaint(date);
-    if (mode === null) {
-      return;
-    }
     const anchor = toLocalDate(date);
     // NOTE: A fast finger skips days and a finger may go back, so the whole
     // range from where the stroke began is painted again
@@ -48,12 +47,8 @@ export const CalendarApp = () => {
   };
 
   return (
-    <div className="flex flex-col gap-2 md:gap-4">
+    <div className="flex flex-col">
       <div className="border-base-ternary relative flex aspect-square flex-col rounded-xl border p-2 md:rounded-2xl md:p-4">
-        <EditBorder
-          drawn={editor.editing || holding}
-          drawMs={HOLD_MS - HOLD_SHOW_MS}
-        />
         <CalendarHeader
           dir={direction}
           month={carousel.months[carousel.activeIndex]}
@@ -83,8 +78,6 @@ export const CalendarApp = () => {
                         weekStartsOn={settings.weekStartsOn}
                         onDayClick={editor.tap}
                         onDayHold={onDayHold}
-                        onDayHoldChange={setHolding}
-                        editing={editor.editing}
                       />
                     </LazyMount>
                   ) : null}
@@ -105,22 +98,31 @@ export const CalendarApp = () => {
           todayShown={carousel.todayShown}
         />
       </div>
-      {editor.editing ? (
-        <div className="flex justify-end gap-2 ps-3 pe-3 md:ps-5 md:pe-5">
-          <Button disabled={editor.saving} onClick={editor.discard}>
+      <div
+        ref={actionsRef}
+        inert={!editor.canUndo}
+        className={cn(
+          "overflow-hidden transition-opacity duration-200",
+          editor.canUndo ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <div className="flex justify-end gap-2 ps-3 pe-3 pt-2 md:ps-5 md:pe-5 md:pt-4">
+          <Button size="sm" onClick={editor.discard}>
+            <X className="size-4 md:size-5" />
             Discard
           </Button>
           <Button
+            size="sm"
             variant="contained"
-            disabled={editor.saving}
             onClick={() => {
               void editor.save();
             }}
           >
+            <Check className="size-4 md:size-5" />
             Save
           </Button>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 };

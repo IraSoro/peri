@@ -18,8 +18,8 @@ export const useCalendarModifiers = (periods: Period[], editing: boolean) => {
       }),
     );
     const today = Temporal.Now.plainDateISO();
-    // NOTE: A predicted day that has passed without being logged is not shown,
-    // it only keeps the old cycles on the screen after a wrong mark
+    // NOTE: A predicted period day that has passed without being logged is not
+    // shown, it only keeps the old cycles on the screen after a wrong mark
     const upcoming = (day: Temporal.PlainDate) => {
       return Temporal.PlainDate.compare(day, today) >= 0;
     };
@@ -35,8 +35,10 @@ export const useCalendarModifiers = (periods: Period[], editing: boolean) => {
         }),
     ]);
 
+    // NOTE: Ovulation of the current cycle stays after it has passed, it is
+    // never logged. The stored predictions reach no further back than that
     const ovulation = new Set(
-      (editing ? [] : predictions.ovulation).filter(upcoming).map((day) => {
+      (editing ? [] : predictions.ovulation).map((day) => {
         return day.toString();
       }),
     );

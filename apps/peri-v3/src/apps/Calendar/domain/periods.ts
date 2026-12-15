@@ -85,3 +85,17 @@ export const toggleDay = (
     ? unmarkDay(periods, day)
     : markDay(periods, day);
 };
+
+/**
+ * Days after today can be marked only as the days that follow a marked today.
+ * A period that starts after today is not connected to it, so it is dropped:
+ * taking today out of 27-31 leaves 30-31 behind it, which goes too
+ */
+export const dropFuturePeriods = (
+  periods: Period[],
+  today: Temporal.PlainDate,
+): Period[] => {
+  return periods.filter((period) => {
+    return Temporal.PlainDate.compare(period.start, today) <= 0;
+  });
+};

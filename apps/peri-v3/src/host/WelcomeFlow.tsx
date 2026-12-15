@@ -8,7 +8,7 @@ import {
   useAppInitialized,
   useBlockNextPage,
   useHideHeaderMenuButton,
-  useShowFooterLoader,
+  useLoader,
 } from "@/host/hooks";
 import type { PageItem } from "@/host/layouts/HostAppLayout";
 import { PageLayout } from "@/host/layouts/PageLayout";
@@ -57,7 +57,7 @@ const SetupPage = () => {
 const InitializationPage = () => {
   const activePageId = useActivePageId();
   const [, setInitialized] = useAppInitialized();
-  useShowFooterLoader(activePageId === INITIALIZATION_ID, "Initialization");
+  const loader = useLoader();
   useHideHeaderMenuButton(activePageId === INITIALIZATION_ID);
 
   useEffect(() => {
@@ -65,9 +65,13 @@ const InitializationPage = () => {
       return;
     }
 
+    void loader.show("Initialization");
     const timeout = setTimeout(setInitialized, 5 * 1000);
-    return () => clearTimeout(timeout);
-  }, [activePageId, setInitialized]);
+    return () => {
+      clearTimeout(timeout);
+      loader.hide();
+    };
+  }, [activePageId, setInitialized, loader]);
 
   return (
     <PageLayout justify="center">
