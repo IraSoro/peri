@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Period } from "@/sdk/cycles/types";
 
-import { isMarked, markDay, unmarkDay } from "./periods";
+import { dropFuturePeriods, isMarked, markDay, unmarkDay } from "./periods";
 
 const day = (iso: string) => {
   return Temporal.PlainDate.from(iso);
@@ -81,5 +81,27 @@ describe("markDay", () => {
   it("changes nothing for a day that is marked", () => {
     const periods = [period("2025-03-10", 3)];
     expect(markDay(periods, day("2025-03-11"))).toBe(periods);
+  });
+});
+
+describe("dropFuturePeriods", () => {
+  const today = day("2025-03-10");
+
+  it("keeps a period that covers today and drops one that starts later", () => {
+    const periods = [period("2025-03-01", 3), period("2025-03-08", 5)];
+    expect(text(dropFuturePeriods(periods, today))).toEqual(text(periods));
+    expect(
+      text(dropFuturePeriods([...periods, period("2025-03-11", 2)], today)),
+    ).toEqual(text(periods));
+  });
+
+  it("erases the days after today when today is taken out", () => {
+    const cleared = unmarkDay([period("2025-03-08", 5)], today);
+    expect(text(dropFuturePeriods(cleared, today))).toEqual(["2025-03-08+2"]);
+  });
+
+  it("ignores a day marked after today that does not follow it", () => {
+    const marked = markDay([period("2025-03-08", 3)], day("2025-03-14"));
+    expect(text(dropFuturePeriods(marked, today))).toEqual(["2025-03-08+3"]);
   });
 });

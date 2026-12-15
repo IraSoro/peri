@@ -12,8 +12,6 @@ type CalendarSlideProps = {
   weekStartsOn: WeekStart;
   onDayClick: (date: Date) => void;
   onDayHold: (date: Date) => void;
-  onDayHoldChange: (holding: boolean) => void;
-  editing: boolean;
 };
 
 export const CalendarSlide = ({
@@ -22,13 +20,9 @@ export const CalendarSlide = ({
   weekStartsOn,
   onDayClick,
   onDayHold,
-  onDayHoldChange,
-  editing,
 }: CalendarSlideProps) => {
   return (
-    <DayHoldContext.Provider
-      value={{ onHold: onDayHold, onChange: onDayHoldChange, editing }}
-    >
+    <DayHoldContext.Provider value={{ onHold: onDayHold }}>
       <DayPicker
         // NOTE: A mode makes DayPicker render DayButton, without it the cells are plain
         // text. Nothing is selected, the days are marked by modifiers

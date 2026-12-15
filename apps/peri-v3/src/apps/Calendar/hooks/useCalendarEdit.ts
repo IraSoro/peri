@@ -1,18 +1,26 @@
 import { useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 
-import { useAlert, useShowFooterLoader } from "@/host/hooks";
+import { useAlert, useTimedLoader } from "@/host/hooks";
 import { useCycles } from "@/sdk/cycles/hooks";
 import type { Period } from "@/sdk/cycles/types";
 import { toLocalDate } from "@/utils/dates";
 
-import { isMarked, markDay, toggleDay, unmarkDay } from "../domain/periods";
+import {
+  dropFuturePeriods,
+  isMarked,
+  markDay,
+  toggleDay,
+  unmarkDay,
+} from "../domain/periods";
 
 type PaintMode = "add" | "remove";
 
 /**
- * View mode shows the logged periods. Edit mode works on a draft of them
- * (`draft` is null in view mode) that `save` writes back and `discard` drops
+ * View mode shows the logged periods. The first change starts edit mode, which
+ * works on a draft of them (`draft` is null in view mode) that `save` writes
+ * back and `discard` drops. `canUndo` is also true when there is something to
+ * save, a draft equal to the logged periods is dropped
  */
 export const useCalendarEdit = () => {
   const [cycles, updateCycles] = useCycles();
@@ -23,7 +31,7 @@ export const useCalendarEdit = () => {
   const [saving, setSaving] = useState(false);
   // The draft as it was when the stroke began, every move repaints from it
   const strokeBase = useRef<Period[]>([]);
-  useShowFooterLoader(saving, "Saving");
+  const showSaving = useTimedLoader();
 
   const periods = useMemo(() => {
     return cycles.map((cycle) => {
@@ -31,57 +39,60 @@ export const useCalendarEdit = () => {
     });
   }, [cycles]);
 
-  const edit = () => {
-    setDraft(periods);
-    setHistory([]);
-  };
-
   const discard = () => {
+    if (saving) {
+      return;
+    }
     setDraft(null);
     setHistory([]);
   };
 
-  const change = (next: Period[]) => {
-    if (draft !== null) {
-      setHistory([...history, draft]);
+  // The first change starts edit mode, so the draft begins as the logged periods
+  // The days after today stay only while they follow a marked today
+  const withoutFuture = (next: Period[]) => {
+    return dropFuturePeriods(next, Temporal.Now.plainDateISO());
+  };
+
+  // A change that does nothing is ignored, a draft that is back to the logged
+  // periods leaves edit mode at once
+  const change = (marked: Period[]) => {
+    const next = withoutFuture(marked);
+    const current = JSON.stringify(draft ?? periods);
+    if (JSON.stringify(next) === current) {
+      return;
     }
+    if (JSON.stringify(next) === JSON.stringify(periods)) {
+      setDraft(null);
+      setHistory([]);
+      return;
+    }
+    setHistory([...history, draft ?? periods]);
     setDraft(next);
   };
 
+  // Taking back the first change leaves edit mode, nothing is changed anymore
   const undo = () => {
     const previous = history.at(-1);
     if (previous === undefined) {
       return;
     }
-    setDraft(previous);
+    setDraft(history.length === 1 ? null : previous);
     setHistory(history.slice(0, -1));
   };
 
   // A tap marks a single day or takes it off
   const tap = (date: Date) => {
-    if (draft === null) {
-      return;
-    }
-    change(toggleDay(draft, toLocalDate(date)));
+    change(toggleDay(draft ?? periods, toLocalDate(date)));
   };
 
-  // A hold in view mode starts editing
-  const hold = () => {
-    if (draft === null) {
-      edit();
-    }
-  };
-
-  // A hold in edit mode starts a stroke: the held day is marked, or taken out
-  // when it was marked, and so is every day the finger moves over after it
-  const beginPaint = (date: Date): PaintMode | null => {
-    if (draft === null) {
-      return null;
-    }
+  // A hold starts a stroke: the held day is marked, or taken out when it was
+  // marked, and so is every day the finger moves over after it
+  const beginPaint = (date: Date): PaintMode => {
+    const current = draft ?? periods;
     const day = toLocalDate(date);
-    const mode = isMarked(draft, day) ? "remove" : "add";
-    strokeBase.current = draft;
-    change(mode === "add" ? markDay(draft, day) : unmarkDay(draft, day));
+    const mode = isMarked(current, day) ? "remove" : "add";
+    strokeBase.current = current;
+    change(mode === "add" ? markDay(current, day) : unmarkDay(current, day));
     return mode;
   };
 
@@ -101,13 +112,16 @@ export const useCalendarEdit = () => {
       next = mode === "add" ? markDay(next, day) : unmarkDay(next, day);
     }
     setDraft((prev) => {
-      return prev === null ? prev : next;
+      return prev === null ? prev : withoutFuture(next);
     });
   };
 
   // Writes the periods to the cycles, true when it worked
   const persist = async (next: Period[]) => {
     setSaving(true);
+    // NOTE: The update may keep the thread busy for a moment, so it starts
+    // after the message is on the screen
+    await showSaving("Saving");
     const res = await updateCycles(() => {
       return next;
     });
@@ -133,7 +147,7 @@ export const useCalendarEdit = () => {
   };
 
   const save = async () => {
-    if (draft === null) {
+    if (draft === null || saving) {
       return;
     }
     if (await persist(draft)) {
@@ -145,10 +159,8 @@ export const useCalendarEdit = () => {
   return {
     periods: draft ?? periods,
     editing: draft !== null,
-    saving,
     discard,
     tap,
-    hold,
     beginPaint,
     markToday,
     paintTo,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DuplicatePagerViewportError } from "@/host/layouts/errors";
@@ -8,7 +8,7 @@ import { FooterProvider, useFooterContext } from "@/host/layouts/Footer";
 import { HeaderProvider, useHeaderContext } from "@/host/layouts/Header";
 import { PagerProvider, PagerViewport } from "@/host/layouts/PagerProvider";
 
-import { useHideHeaderMenuButton, useShowFooterLoader } from "./hooks";
+import { useHideHeaderMenuButton, useLoader } from "./hooks";
 
 // jsdom has none of these, embla needs them to start
 beforeAll(() => {
@@ -28,12 +28,17 @@ afterEach(() => {
   cleanup();
 });
 
-describe("useShowFooterLoader", () => {
+describe("useLoader", () => {
   const Observer = () => {
     return <p data-testid="out">{String(useFooterContext().loaderMessage)}</p>;
   };
   const Loader = ({ show, message }: { show: boolean; message: string }) => {
-    useShowFooterLoader(show, message);
+    const loader = useLoader();
+    useEffect(() => {
+      if (show) {
+        void loader.show(message);
+      }
+    }, [show, message, loader]);
     return null;
   };
   const tree = (loaders: React.ReactNode) => {

@@ -5,7 +5,7 @@ import { type DayButtonProps as DayButtonPrimitiveProps } from "react-day-picker
 
 import { cn } from "@/utils/cn";
 
-import { HOLD_MS, PAINT_HOLD_MS, useHold } from "../hooks/useHold";
+import { PAINT_HOLD_MS, useHold } from "../hooks/useHold";
 
 import { defaultClassNames } from "./calendarClassNames";
 
@@ -13,12 +13,8 @@ import { defaultClassNames } from "./calendarClassNames";
 // through a context
 export const DayHoldContext = createContext<{
   onHold: (date: Date) => void;
-  onChange: (holding: boolean) => void;
-  editing: boolean;
 }>({
   onHold: () => {},
-  onChange: () => {},
-  editing: false,
 });
 
 const dayStatusRingVariants = cva(
@@ -129,18 +125,10 @@ export const DayButton = ({
   onClick,
   ...props
 }: DayButtonProps) => {
-  const { onHold, onChange, editing } = useContext(DayHoldContext);
-  const hold = useHold(
-    () => {
-      onHold(day.date);
-    },
-    (holding) => {
-      // NOTE: Only starting edit mode shows progress, a hold in edit mode
-      // adds or removes a period at once
-      onChange(holding && !editing);
-    },
-    editing ? PAINT_HOLD_MS : HOLD_MS,
-  );
+  const { onHold } = useContext(DayHoldContext);
+  const hold = useHold(() => {
+    onHold(day.date);
+  }, PAINT_HOLD_MS);
 
   return (
     <ButtonPrimitive

@@ -11,7 +11,7 @@ const MONTHS_GROW = 6;
 // How close (in slides) the active month can get to either end of the
 // window before it triggers growth.
 const EDGE_THRESHOLD = 2;
-// How many months away the carousel jumps to the current one, not slides
+// How many months of the way to the current month are slid, the rest is jumped
 const FAR_MONTHS = 2;
 
 /**
@@ -111,13 +111,18 @@ export const useMonthCarousel = (direction: "ltr" | "rtl") => {
     if (currentIndex < 0) {
       return;
     }
-    // NOTE: A slide a few months away is reached by sliding, a far one would
-    // take long to slide to, and the Today button waits for it, so it jumps
-    const far = Math.abs(activeIndex - currentIndex) > FAR_MONTHS;
-    emblaApi?.scrollTo(currentIndex, far);
-    if (far) {
-      setSettledIndex(currentIndex);
+    // NOTE: A slide over many months is too fast to see, it looks like a jump.
+    // A far month is first jumped to a few months before the current one,
+    // then the last months slide
+    const distance = activeIndex - currentIndex;
+    if (Math.abs(distance) > FAR_MONTHS) {
+      const near = currentIndex + Math.sign(distance) * FAR_MONTHS;
+      emblaApi?.scrollTo(near, true);
     }
+    emblaApi?.scrollTo(currentIndex);
+    // NOTE: The target is known, so the Today button goes away now and does
+    // not wait for the slow end of the slide
+    setSettledIndex(currentIndex);
   };
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);

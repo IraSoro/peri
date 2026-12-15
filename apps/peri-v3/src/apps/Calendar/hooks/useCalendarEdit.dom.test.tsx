@@ -42,11 +42,7 @@ afterEach(async () => {
 });
 
 const edit = () => {
-  const hook = renderHook(() => useCalendarEdit(), { wrapper });
-  act(() => {
-    hook.result.current.hold();
-  });
-  return hook;
+  return renderHook(() => useCalendarEdit(), { wrapper });
 };
 
 describe("useCalendarEdit", () => {
@@ -63,9 +59,37 @@ describe("useCalendarEdit", () => {
     expect(result.current.periods).toEqual([]);
   });
 
+  it("starts edit mode on the first tap and leaves it when all is undone", () => {
+    const { result } = edit();
+    expect(result.current.editing).toBe(false);
+    expect(result.current.canUndo).toBe(false);
+    act(() => {
+      result.current.tap(date("2025-03-10"));
+    });
+    expect(result.current.editing).toBe(true);
+    expect(result.current.canUndo).toBe(true);
+    act(() => {
+      result.current.undo();
+    });
+    expect(result.current.editing).toBe(false);
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it("leaves edit mode when a tapped day is tapped off again", () => {
+    const { result } = edit();
+    act(() => {
+      result.current.tap(date("2025-03-10"));
+    });
+    act(() => {
+      result.current.tap(date("2025-03-10"));
+    });
+    expect(result.current.editing).toBe(false);
+    expect(result.current.canUndo).toBe(false);
+  });
+
   it("paints the days between the start and the finger", () => {
     const { result } = edit();
-    let mode: ReturnType<typeof result.current.beginPaint> = null;
+    let mode: ReturnType<typeof result.current.beginPaint> | null = null;
     act(() => {
       mode = result.current.beginPaint(date("2025-03-11"));
     });
@@ -109,7 +133,7 @@ describe("useCalendarEdit", () => {
       ];
     });
     const { result } = edit();
-    let mode: ReturnType<typeof result.current.beginPaint> = null;
+    let mode: ReturnType<typeof result.current.beginPaint> | null = null;
     act(() => {
       mode = result.current.beginPaint(date("2025-03-12"));
     });
@@ -192,9 +216,6 @@ describe("useCalendarEdit", () => {
       },
       { wrapper },
     );
-    act(() => {
-      result.current.edit.hold();
-    });
     act(() => {
       result.current.edit.tap(date("2025-03-10"));
     });

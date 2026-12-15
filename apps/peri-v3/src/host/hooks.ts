@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 
 import type { AlertInput } from "@/host/layouts/Alerts";
 import { useAlertsContext } from "@/host/layouts/Alerts";
@@ -49,20 +49,68 @@ export function useAlert(): {
   return { show: showAlert, dismiss: dismissAlert };
 }
 
-/** Shows the footer loader with `message` while `show` is true and the component is mounted */
-export function useShowFooterLoader(show: boolean, message: string) {
+// Resolves after the browser has painted what React just rendered
+const nextPaint = () => {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      setTimeout(resolve, 0);
+    });
+  });
+};
+
+/**
+ * Shows and hides the footer loader of the component, it is hidden when the
+ * component unmounts. `show` resolves once the message is painted, so work
+ * that blocks the thread can start after it
+ * without hiding the message
+ */
+export function useLoader() {
   const { showLoader, hideLoader } = useFooterContext();
   const id = useId();
 
-  useEffect(() => {
-    if (!show) {
-      hideLoader(id);
-      return;
-    }
+  const show = useCallback(
+    async (message: string) => {
+      showLoader(id, message);
+      await nextPaint();
+    },
+    [id, showLoader],
+  );
+  const hide = useCallback(() => {
+    hideLoader(id);
+  }, [id, hideLoader]);
 
-    showLoader(id, message);
-    return () => hideLoader(id);
-  }, [show, message, id, showLoader, hideLoader]);
+  useEffect(() => {
+    return hide;
+  }, [hide]);
+
+  return useMemo(() => {
+    return { show, hide };
+  }, [show, hide]);
+}
+
+/**
+ * Returns a function that shows the loader with a message for `ms` after it is
+ * painted. It resolves when the message is
+ * on the screen
+ */
+export function useTimedLoader(ms = 0.5 * 1000) {
+  const loader = useLoader();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  return useCallback(
+    async (message: string) => {
+      clearTimeout(timer.current);
+      await loader.show(message);
+      timer.current = setTimeout(loader.hide, ms);
+    },
+    [loader, ms],
+  );
 }
 
 /** Hides the header menu button while `hidden` is true and the component is mounted */
