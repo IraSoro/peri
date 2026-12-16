@@ -8,7 +8,7 @@ export const PHASES: Record<
   menstrual: {
     name: "Menstrual phase",
     about:
-      "Placeholder text about the menstrual phase.\n\nIt will tell what happens in the body and what to expect.",
+      "The menstrual phase starts on the first day of your period and usually lasts 3 to 7 days.\n\nIf the egg was not fertilized, estrogen and progesterone are low, so the uterine lining is shed through the vagina. The first day of bleeding is day 1 of a new cycle.\n\nThe body releases prostaglandins, which make the uterus contract and can cause cramps. Many people feel tired, and energy often returns towards the end of the phase as estrogen starts to rise.",
     symptoms: [
       "cramps",
       "lower back pain",
@@ -30,7 +30,7 @@ export const PHASES: Record<
     ],
   },
   ovulation: {
-    name: "Ovulation",
+    name: "Ovulation phase",
     about:
       "Ovulation is the release of a mature egg from the ovary. It usually happens once per cycle, about 14 days before the next period.\n\nThe egg travels down the fallopian tube and can be fertilized for about 12 to 24 hours. Sperm can live for up to five days, so the days before ovulation are fertile too.\n\nSome people notice clear, stretchy cervical mucus, mild pain on one side of the lower abdomen, a slight rise in basal body temperature or increased desire.",
     symptoms: [

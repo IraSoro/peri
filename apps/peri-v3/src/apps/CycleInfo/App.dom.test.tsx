@@ -51,7 +51,7 @@ describe("Statistics", () => {
     await log(30, 2);
     const screen = view();
 
-    fireEvent.click(screen.getByText("Statistics"));
+    fireEvent.click(screen.getByRole("button", { name: "Statistics" }));
 
     expect(await screen.findByText("Cycle lasted 28 days")).toBeTruthy();
     expect(screen.getAllByText("Cycle lasted 28 days")).toHaveLength(1);

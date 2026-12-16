@@ -15,7 +15,7 @@ const iconButtonVariants = cva(
     variants: {
       size: {
         sm: "h-4 w-4 md:h-6 md:w-6",
-        md: "h-6 w-6 md:h-8 md:w-8",
+        md: "size-5 md:size-6 lg:size-7",
       },
       color: {
         primary: "stroke-base-primary active:opacity-30",

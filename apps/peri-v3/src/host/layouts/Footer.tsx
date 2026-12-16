@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { Loader } from "@/ui/Loader";
+import { Typography } from "@/ui/Typography";
 import { cn } from "@/utils/cn";
 
 import { OutsideProviderError } from "./errors";
@@ -105,11 +106,11 @@ const HintLine = ({ shown, Icon, text }: HintLineProps) => {
     >
       <div
         className={cn(
-          "flex items-center gap-1 transition-colors duration-1000",
+          "lg:text-md flex items-center gap-1 text-sm transition-colors duration-1000 md:text-base",
           calm ? "text-base-disabled" : "text-base-primary",
         )}
       >
-        <Icon className="size-3.5 md:size-4" />
+        <Icon className="size-3.5 md:size-4 lg:size-5" />
         {text}
       </div>
     </div>

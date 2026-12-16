@@ -52,20 +52,22 @@ const PhaseInfo = ({ cycles, phase }: { cycles: Cycle[]; phase: Phase }) => {
             const { name, about, symptoms } = PHASES[item];
             return (
               <CarouselItem key={item} className="flex flex-col gap-2 md:gap-4">
-                <Typography size={7} weight="bold">
-                  {name}
-                </Typography>
-                <PhaseBadge
-                  phase={item}
-                  delay={late}
-                  current={item === phase}
-                  daysLeftInPhase={item === phase ? daysLeft : undefined}
-                  daysUntilNextPhase={
-                    item === phase
-                      ? undefined
-                      : daysUntilPhase(cycles, phases, item, today)
-                  }
-                />
+                <div>
+                  <Typography size={7} weight="bold">
+                    {name}
+                  </Typography>
+                  <PhaseBadge
+                    phase={item}
+                    delay={late}
+                    current={item === phase}
+                    daysLeftInPhase={item === phase ? daysLeft : undefined}
+                    daysUntilNextPhase={
+                      item === phase
+                        ? undefined
+                        : daysUntilPhase(cycles, phases, item, today)
+                    }
+                  />
+                </div>
                 <Typography size={4} weight="bold">
                   About
                 </Typography>

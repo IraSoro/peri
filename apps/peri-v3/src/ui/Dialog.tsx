@@ -24,11 +24,18 @@ export const DialogClose = (props: DialogCloseProps) => {
   return <DialogPrimitive.Close {...props} />;
 };
 
-export type DialogContentProps = DialogPrimitive.Popup.Props;
+export type DialogContentProps = DialogPrimitive.Popup.Props & {
+  /** Renders the content before the dialog opens, for content slow to appear */
+  keepMounted?: boolean;
+};
 
-export const DialogContent = ({ className, ...props }: DialogContentProps) => {
+export const DialogContent = ({
+  className,
+  keepMounted,
+  ...props
+}: DialogContentProps) => {
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal keepMounted={keepMounted}>
       <DialogPrimitive.Backdrop className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <DialogPrimitive.Popup
         {...props}

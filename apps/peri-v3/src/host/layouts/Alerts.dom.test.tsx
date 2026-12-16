@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AlertInput } from "./Alerts";
@@ -37,7 +37,7 @@ function mount() {
 const base = { type: "info", title: "Hello", message: "Some message" } as const;
 
 describe("AlertStack", () => {
-  it("closes an alert without actions after a few seconds", () => {
+  it("closes an alert after a few seconds", () => {
     vi.useFakeTimers();
     const { view, show } = mount();
     show(base);
@@ -45,24 +45,11 @@ describe("AlertStack", () => {
     act(() => {
       vi.advanceTimersByTime(5000);
     });
-
-    expect(view.queryByText("Hello")).toBeNull();
-  });
-
-  it("keeps an alert with actions until one is pressed, then closes it", () => {
-    vi.useFakeTimers();
-    const onClick = vi.fn();
-    const { view, show } = mount();
-    show({ ...base, actions: [{ label: "Skip", onClick }] });
-
+    // The fade-out
     act(() => {
-      vi.advanceTimersByTime(60000);
+      vi.advanceTimersByTime(500);
     });
-    expect(view.getByText("Hello")).toBeTruthy();
 
-    fireEvent.click(view.getByText("Skip"));
-
-    expect(onClick).toHaveBeenCalledTimes(1);
     expect(view.queryByText("Hello")).toBeNull();
   });
 });

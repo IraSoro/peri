@@ -41,7 +41,7 @@ export const Statistics = ({ cycles }: { cycles: Cycle[] }) => {
           </Button>
         }
       />
-      <DialogContent>
+      <DialogContent keepMounted>
         <DialogHeader title="Statistics" />
         <div className="p-4 md:p-6">
           {/* Fits 4 collapsed cycles, more scroll. It reaches the dialog edge to keep the scrollbar there */}

@@ -39,7 +39,7 @@ export const useAppInitialized = (): [boolean, () => void] => {
 
 /**
  * Shows an alert at the bottom of the app, `show` returns an id for `dismiss`.
- * An alert without actions closes by itself after a few seconds
+ * The alert closes by itself after a few seconds
  */
 export function useAlert(): {
   show: (alert: AlertInput) => number;
