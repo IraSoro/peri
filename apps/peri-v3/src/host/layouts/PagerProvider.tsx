@@ -84,16 +84,20 @@ export const PagerProvider = ({
   useEffect(() => {
     if (!emblaApi) return;
 
-    const onSelect = () => {
+    const syncPage = () => {
       pageIndexRef.current = emblaApi.selectedScrollSnap();
       setPageIndex(pageIndexRef.current);
+    };
+    const onSelect = () => {
+      syncPage();
       // NOTE: A newly active page starts unblocked - it opts in to blocking
       // via setBlockNext/setBlockPrev if it needs to.
       setBlockNext(false);
       setBlockPrev(false);
     };
 
-    onSelect();
+    // NOTE: Not onSelect, the first page may have blocked already
+    syncPage();
     emblaApi.on("select", onSelect);
 
     return () => {

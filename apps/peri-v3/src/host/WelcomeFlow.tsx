@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { manifest as calendarAppManifest } from "@/apps/Calendar/manifest";
 import { AppSlot } from "@/host/AppSlot";
@@ -15,6 +15,7 @@ import type { PageItem } from "@/host/layouts/HostAppLayout";
 import { PageLayout } from "@/host/layouts/PageLayout";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
+import { WelcomeLogo } from "@/ui/WelcomeLogo";
 
 const WELCOME_ID = "welcome";
 const SETUP_ID = "setup";
@@ -23,13 +24,16 @@ const INITIALIZATION_ID = "initialization";
 const WelcomePage = () => {
   const activePageId = useActivePageId();
   useHideHeaderMenuButton(activePageId === WELCOME_ID);
+  // NOTE: The block also hides the swipe hint until the animation ends
+  const [animated, setAnimated] = useState(false);
+  useBlockNextPage(activePageId === WELCOME_ID && !animated);
+  const finishAnimation = useCallback(() => {
+    setAnimated(true);
+  }, []);
 
   return (
     <PageLayout justify="center">
-      <Typography size={9} weight="bold" color="gradient">
-        Welcome to
-        <Logo variant="lockup" size={4} />
-      </Typography>
+      <WelcomeLogo title="Welcome to" onDone={finishAnimation} />
     </PageLayout>
   );
 };
