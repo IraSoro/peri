@@ -56,7 +56,12 @@ const SetupPage = () => {
   );
 };
 
-const INITIALIZATION_MS = 2 * 1000;
+// The messages of the initialization, one after another
+const INITIALIZATION_STEPS = [
+  { message: "Initialization...", ms: 1000 },
+  { message: "Performing calculations...", ms: 1000 },
+  { message: "Done", ms: 500 },
+];
 
 const InitializationPage = () => {
   const activePageId = useActivePageId();
@@ -75,12 +80,19 @@ const InitializationPage = () => {
 
     let cancelled = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
-    void loader.show("Initialization").then(() => {
-      if (cancelled) {
-        return;
+    const showSteps = async () => {
+      for (const { message, ms } of INITIALIZATION_STEPS) {
+        await loader.show(message);
+        if (cancelled) {
+          return;
+        }
+        await new Promise((resolve) => {
+          timeout = setTimeout(resolve, ms);
+        });
       }
-      timeout = setTimeout(setInitialized, INITIALIZATION_MS);
-    });
+      setInitialized();
+    };
+    void showSteps();
     return () => {
       cancelled = true;
       clearTimeout(timeout);
