@@ -50,6 +50,21 @@
   --breakpoint-2xl: 1024px;
 }
 
+/* It is an app, a press or a drag must not select its texts */
+@layer base {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 @utility peri-gradient-linear {
   background-image: linear-gradient(
     to right,
