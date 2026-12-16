@@ -11,7 +11,7 @@ type SymptomProps = {
 
 const Symptom = ({ text }: SymptomProps) => {
   return (
-    <div className="bg-base-secondary text-base-primary-inverse rounded-md p-1 ps-3 pe-3 text-sm md:text-lg lg:text-xl">
+    <div className="border-base-primary text-base-primary rounded-lg border border-dashed p-1 ps-3 pe-3 text-sm md:text-lg lg:text-xl">
       {text}
     </div>
   );

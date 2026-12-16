@@ -1,20 +1,19 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { Clock } from "lucide-react";
 
 import type { Phase } from "@/sdk/predictions/types";
 import { Typography } from "@/ui/Typography";
 
+// Plain text with an icon, so it does not look like a button
 const badgeVariants = cva(
-  "rounded-2xl border pt-0.5 pb-0.5 pe-2.5 ps-2.5 font-bold flex items-center justify-center text-center text-sm md:text-base lg:text-md",
+  "flex items-center gap-1 font-bold text-sm md:text-base",
   {
     variants: {
       color: {
-        follicular:
-          "bg-follicular-bg text-follicular-primary stroke-follicular-primary",
-        menstrual:
-          "bg-menstrual-bg text-menstrual-primary stroke-menstrual-primary",
-        ovulation:
-          "bg-ovulation-bg text-ovulation-primary stroke-ovulation-primary",
-        luteal: "bg-luteal-bg text-luteal-primary stroke-luteal-primary",
+        follicular: "text-follicular-primary",
+        menstrual: "text-menstrual-primary",
+        ovulation: "text-ovulation-primary",
+        luteal: "text-luteal-primary",
       },
     },
   },
@@ -26,8 +25,11 @@ type BadgeProps = {
 
 const Badge = ({ text, color }: BadgeProps) => {
   return (
-    <div className="flex">
-      <div className={badgeVariants({ color })}>{text}</div>
+    <div className={badgeVariants({ color })}>
+      <Clock aria-hidden className="size-4 md:size-5" />
+      <Typography weight="bold" color={color}>
+        {text}
+      </Typography>
     </div>
   );
 };
@@ -64,11 +66,6 @@ export const PhaseBadge = ({
           }
           color={phase}
         />
-        <Typography size={1} color="secondary">
-          {daysUntilNextPhase === undefined
-            ? "Your period is late, so this phase can't be predicted until it starts."
-            : `Your period is ${days(delay)} late, so this date is moved by the delay and may change.`}
-        </Typography>
       </>
     );
   }

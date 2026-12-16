@@ -12,7 +12,7 @@
   --color-peri-white: #ffffff;
   --color-peri-violet-100: #f0ebfb;
   --color-peri-orange-50: #fff3f0;
-  --color-peri-terracotta-600: #b76751;
+  --color-peri-amber-600: #c77b0e;
   --color-peri-purple-500: #9c73af;
   --color-peri-rose-200: #fce8eb;
   --color-peri-pink-400: #f35f77;
@@ -121,7 +121,7 @@
   --semantic-action-primary: #559ac9;
   --semantic-base-ternary: #c4c4d4;
   --semantic-error-primary-inverse: #ffffff;
-  --semantic-warning-primary: #b76751;
+  --semantic-warning-primary: #c77b0e;
   --semantic-follicular-secondary: #f0ebfb;
   --semantic-success-bg: #f0faf4;
   --semantic-follicular-primary: #a67de1;

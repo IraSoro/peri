@@ -8,22 +8,22 @@ import {
   useState,
 } from "react";
 
-import { Alert, type AlertAction, type AlertType } from "@/ui/Alert";
+import { Alert, type AlertType } from "@/ui/Alert";
 
 import { OutsideProviderError } from "./errors";
 
-/** How long an alert without actions stays, one with actions waits for a choice */
+/** How long an alert stays if it is not closed */
 const ALERT_MS = 5000;
+// The length of the fade-out, the alert stays on screen for it
+const EXIT_MS = 500;
 
 export type AlertInput = {
   type: AlertType;
   title: string;
   message: string;
-  /** Pressing one also closes the alert */
-  actions?: { label: string; onClick?: () => void }[];
 };
 
-type AlertEntry = AlertInput & { id: number };
+type AlertEntry = AlertInput & { id: number; leaving?: boolean };
 
 type AlertsContextProps = {
   /** Newest first */
@@ -51,12 +51,22 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
 
   const dismissAlert = useCallback((id: number) => {
     clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
     setAlerts((current) => {
-      return current.filter((alert) => {
-        return alert.id !== id;
+      return current.map((alert) => {
+        return alert.id === id ? { ...alert, leaving: true } : alert;
       });
     });
+    timers.current.set(
+      id,
+      setTimeout(() => {
+        timers.current.delete(id);
+        setAlerts((current) => {
+          return current.filter((alert) => {
+            return alert.id !== id;
+          });
+        });
+      }, EXIT_MS),
+    );
   }, []);
 
   const showAlert = useCallback(
@@ -65,14 +75,12 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
       setAlerts((current) => {
         return [{ ...alert, id }, ...current];
       });
-      if (!alert.actions || alert.actions.length === 0) {
-        timers.current.set(
-          id,
-          setTimeout(() => {
-            dismissAlert(id);
-          }, ALERT_MS),
-        );
-      }
+      timers.current.set(
+        id,
+        setTimeout(() => {
+          dismissAlert(id);
+        }, ALERT_MS),
+      );
       return id;
     },
     [dismissAlert],
@@ -105,25 +113,22 @@ export const AlertStack = () => {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-10 z-30 flex flex-col-reverse gap-2 px-3 md:bottom-14">
       {alerts.map((alert) => {
-        const actions: AlertAction[] = (alert.actions ?? []).map((action) => {
-          return {
-            label: action.label,
-            onClick: () => {
-              action.onClick?.();
-              dismissAlert(alert.id);
-            },
-          };
-        });
         return (
           <div
             key={alert.id}
-            className="animate-in fade-in slide-in-from-bottom-2 pointer-events-auto duration-200"
+            className={
+              alert.leaving
+                ? "animate-out fade-out fill-mode-forwards duration-500"
+                : "animate-in fade-in slide-in-from-bottom-2 pointer-events-auto duration-250"
+            }
           >
             <Alert
               type={alert.type}
               title={alert.title}
               message={alert.message}
-              actions={actions}
+              onClose={() => {
+                dismissAlert(alert.id);
+              }}
             />
           </div>
         );

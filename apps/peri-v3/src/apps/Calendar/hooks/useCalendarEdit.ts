@@ -53,6 +53,21 @@ export const useCalendarEdit = () => {
     return dropFuturePeriods(next, Temporal.Now.plainDateISO());
   };
 
+  // Says why a day stays unmarked when marking it would be dropped
+  const warnIfRefused = (current: Period[], day: Temporal.PlainDate) => {
+    if (
+      isMarked(current, day) ||
+      isMarked(withoutFuture(markDay(current, day)), day)
+    ) {
+      return;
+    }
+    alert.show({
+      type: "warning",
+      title: "Can't mark this day",
+      message: "Future days can be marked only in a row from today.",
+    });
+  };
+
   // A change that does nothing is ignored, a draft that is back to the logged
   // periods leaves edit mode at once
   const change = (marked: Period[]) => {
@@ -82,7 +97,10 @@ export const useCalendarEdit = () => {
 
   // A tap marks a single day or takes it off
   const tap = (date: Date) => {
-    change(toggleDay(draft ?? periods, toLocalDate(date)));
+    const current = draft ?? periods;
+    const day = toLocalDate(date);
+    warnIfRefused(current, day);
+    change(toggleDay(current, day));
   };
 
   // A hold starts a stroke: the held day is marked, or taken out when it was
@@ -92,6 +110,7 @@ export const useCalendarEdit = () => {
     const day = toLocalDate(date);
     const mode = isMarked(current, day) ? "remove" : "add";
     strokeBase.current = current;
+    warnIfRefused(current, day);
     change(mode === "add" ? markDay(current, day) : unmarkDay(current, day));
     return mode;
   };
