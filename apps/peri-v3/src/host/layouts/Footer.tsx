@@ -9,7 +9,6 @@ import {
 } from "react";
 
 import { Loader } from "@/ui/Loader";
-import { Typography } from "@/ui/Typography";
 import { cn } from "@/utils/cn";
 
 import { OutsideProviderError } from "./errors";
