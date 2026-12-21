@@ -15,7 +15,6 @@ import type { PageItem } from "@/host/layouts/HostAppLayout";
 import { PageLayout } from "@/host/layouts/PageLayout";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
-import { WelcomeLogo } from "@/ui/WelcomeLogo";
 
 const WELCOME_ID = "welcome";
 const SETUP_ID = "setup";
@@ -33,7 +32,22 @@ const WelcomePage = () => {
 
   return (
     <PageLayout justify="center">
-      <WelcomeLogo title="Welcome to" onDone={finishAnimation} />
+      <div className="justify-center">
+        <Typography
+          size={9}
+          weight="bold"
+          color="gradient"
+          className="text-center whitespace-pre-line"
+        >
+          Welcome to
+        </Typography>
+        <Logo
+          variant="lockup"
+          size={4}
+          animated
+          onAnimationDone={finishAnimation}
+        />
+      </div>
     </PageLayout>
   );
 };
