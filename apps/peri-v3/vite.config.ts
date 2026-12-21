@@ -17,6 +17,9 @@ export default defineConfig({
       },
       outDir: "./dist",
       registerType: "autoUpdate",
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,webp,woff2}"],
+      },
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
         name: "Peri - Period tracker app",
