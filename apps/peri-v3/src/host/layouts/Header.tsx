@@ -1,4 +1,3 @@
-import { Menu } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -7,9 +6,8 @@ import {
   useState,
 } from "react";
 
-import { IconButton } from "@/ui/IconButton";
-
 import { OutsideProviderError } from "./errors";
+import { Settings } from "./Settings";
 
 type MenuButtonEntry = {
   id: string;
@@ -83,11 +81,7 @@ export const Header = () => {
       />
       {/* Left block */}
       <div className="flex h-full items-center justify-center gap-x-2 ps-3">
-        {showMenuButton && (
-          <IconButton size="sm">
-            <Menu />
-          </IconButton>
-        )}
+        {showMenuButton && <Settings />}
       </div>
       {/* Center block */}
       <div className="flex size-full items-center justify-center gap-x-2" />

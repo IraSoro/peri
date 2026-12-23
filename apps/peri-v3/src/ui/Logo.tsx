@@ -26,6 +26,7 @@ const logoVariants = cva("object-cover", {
       false: "",
     },
     size: {
+      0: "h-8 w-8 md:h-10 md:w-10",
       1: "h-16 w-16 md:h-28 md:w-28 lg:w-44 lg:h-44",
       2: "h-28 w-28 md:h-36 md:w-36 lg:w-52 lg:h-52",
       3: "h-36 w-36 md:h-44 md:w-44 lg:w-64 lg:h-64",
