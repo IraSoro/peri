@@ -33,9 +33,7 @@ host/                the platform: our shell around the apps
   WelcomeFlow.tsx    the pages a new user sees first
   types.ts           the data the host keeps in `host.data` of the config
   bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event in `main.tsx`
-  hooks.ts           host hooks (alerts, footer loader, header button)
-  useHostData.ts     reads and changes `host.data`
-  settings/          the settings menu of the header and `useSettings()`. It must not import `host/hooks.ts`: that leads to the header and back, a loop that breaks hot reload
+  hooks.ts           host hooks (alerts, footer loader, header button, settings)
   dev/               debug tools, not in a build: `useDev()` for the Developer part of the settings, `?preset=<name>:<count>:<variation>` or `VITE_DEV_PRESET` in `.env.local` (the address wins)
 sdk/                 the public API for apps: hooks and define functions
   apps/ algorithms/ cycles/ predictions/ shared/
