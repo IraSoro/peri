@@ -11,8 +11,8 @@ import {
   useHideHeaderMenuButton,
   useLoader,
 } from "@/host/hooks";
-import type { PageItem } from "@/host/layouts/HostAppLayout";
-import { PageLayout } from "@/host/layouts/PageLayout";
+import type { PageItem } from "@/host/shell/HostAppLayout";
+import { PageLayout } from "@/host/shell/PageLayout";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
 

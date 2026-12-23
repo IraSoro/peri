@@ -1,36 +1,12 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { OutsideProviderError } from "./errors";
+import { HeaderContext, useHeaderContext } from "./headerContext";
 import { Settings } from "./Settings";
 
 type MenuButtonEntry = {
   id: string;
   visible: boolean;
 };
-
-type HeaderContextProps = {
-  showMenuButton: boolean;
-  setMenuButtonVisible: (id: string, visible: boolean) => void;
-  clearMenuButtonVisible: (id: string) => void;
-};
-
-const HeaderContext = createContext<HeaderContextProps | null>(null);
-
-export function useHeaderContext() {
-  const context = useContext(HeaderContext);
-
-  if (!context) {
-    throw new OutsideProviderError("useHeaderContext", "HeaderProvider");
-  }
-
-  return context;
-}
 
 type HeaderProviderProps = {
   children: React.ReactNode;

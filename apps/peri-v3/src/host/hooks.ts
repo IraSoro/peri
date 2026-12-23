@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 
-import type { AlertInput } from "@/host/layouts/Alerts";
-import { useAlertsContext } from "@/host/layouts/Alerts";
-import { useFooterContext } from "@/host/layouts/Footer";
-import { useHeaderContext } from "@/host/layouts/Header";
-import { usePagerContext } from "@/host/layouts/PagerProvider";
+import type { AlertInput } from "@/host/shell/Alerts";
+import { useAlertsContext } from "@/host/shell/Alerts";
+import { useFooterContext } from "@/host/shell/Footer";
+import { useHeaderContext } from "@/host/shell/headerContext";
+import { usePagerContext } from "@/host/shell/Pager";
 import type { HostData, PageConfig, Settings } from "@/host/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as store } from "@/services/store/service";

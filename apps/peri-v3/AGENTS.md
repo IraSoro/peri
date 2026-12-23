@@ -26,13 +26,17 @@ A DOM test starts with `// @vitest-environment jsdom` and is named
 ```plain
 main.tsx, App.tsx    start of the app (imports the parts in order) and the provider tree
 host/                the platform: our shell around the apps
-  layouts/           Header, Footer, PagerProvider, Alerts, HostAppLayout
+  shell/             what is around the apps: the layouts, header, footer, pager, alerts and the settings menu.
+                     `host/hooks.ts` must not reach a file that imports it back (a loop breaks hot reload): that is why `headerContext.ts` is apart
   AppSlot.tsx        renders an app by id, with its permissions
   AppPage.tsx        a page of the config: its apps one under another
   WelcomeFlow.tsx    the pages a new user sees first
   types.ts           the data the host keeps in `host.data` of the config
   bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event in `main.tsx`
-  hooks.ts           host hooks (alerts, footer loader, header button, settings)
+  hooks.ts           host hooks (alerts, footer loader, header button)
+  useHostData.ts     reads and changes `host.data`
+  settings/          the settings menu of the header and `useSettings()`. It must not import `host/hooks.ts`: that leads to the header and back, a loop that breaks hot reload
+  dev/               debug tools, not in a build: `useDev()` for the Developer part of the settings, `?preset=<name>:<count>:<variation>` or `VITE_DEV_PRESET` in `.env.local` (the address wins)
 sdk/                 the public API for apps: hooks and define functions
   apps/ algorithms/ cycles/ predictions/ shared/
 apps/                the built-in apps
@@ -50,7 +54,7 @@ Imports point one way. ESLint checks this (`no-restricted-imports` in
 - `utils` and `ui` import nothing from `host`, `sdk`, `services`, `apps` or `algorithms`.
 - `sdk` imports only `services` and `utils`.
 - `apps` and `algorithms` import `sdk`, `ui`, `utils` and the host hooks
-  (`@/host/hooks`). Never `services`, the host layouts or the host pages, or another app.
+  (`@/host/hooks`). Never `services`, the host shell or the host pages, or another app.
   Code that two apps need is copied, it does not go to the SDK.
 - Every folder is a unit that can move to its own package later.
 

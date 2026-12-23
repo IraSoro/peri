@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AlertProvider } from "@/host/layouts/Alerts";
+import { AlertProvider } from "@/host/shell/Alerts";
 import { AppContext } from "@/sdk/shared/AppContext";
 import { service as store } from "@/services/store/service";
 

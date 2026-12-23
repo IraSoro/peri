@@ -2,10 +2,9 @@ import { useActivePageId } from "@/host/hooks";
 import { LazyMount } from "@/ui/LazyMount";
 
 import { AlertStack } from "./Alerts";
-import { Content } from "./Content";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
-import { PagerViewport } from "./PagerProvider";
+import { PagerViewport } from "./Pager";
 
 export type PageItem = {
   id: string;
@@ -24,7 +23,7 @@ export const HostAppLayout = ({ pages }: HostAppLayoutProps) => {
     <div className="flex h-dvh w-screen justify-center">
       <div className="relative flex h-full w-full flex-col lg:max-w-150">
         <Header />
-        <Content>
+        <div className="flex size-full flex-col items-center justify-start overflow-hidden">
           <PagerViewport className="h-full w-full touch-pan-y overflow-hidden">
             <div className="flex h-full w-full flex-col">
               {pages.map((page, index) => {
@@ -44,7 +43,7 @@ export const HostAppLayout = ({ pages }: HostAppLayoutProps) => {
               })}
             </div>
           </PagerViewport>
-        </Content>
+        </div>
         <Footer />
         <AlertStack />
       </div>

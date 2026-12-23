@@ -1,13 +1,14 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 
+import { FadeTransition } from "@/ui/FadeTransition";
+
 import { AppPage } from "./host/AppPage";
 import { useAppInitialized, usePages } from "./host/hooks";
-import { AlertProvider } from "./host/layouts/Alerts";
-import { FadeTransition } from "./host/layouts/FadeTransition";
-import { FooterProvider } from "./host/layouts/Footer";
-import { HeaderProvider } from "./host/layouts/Header";
-import { HostAppLayout, type PageItem } from "./host/layouts/HostAppLayout";
-import { PagerProvider } from "./host/layouts/PagerProvider";
+import { AlertProvider } from "./host/shell/Alerts";
+import { FooterProvider } from "./host/shell/Footer";
+import { HeaderProvider } from "./host/shell/Header";
+import { HostAppLayout, type PageItem } from "./host/shell/HostAppLayout";
+import { PagerProvider } from "./host/shell/Pager";
 import { welcomeFlowPages } from "./host/WelcomeFlow";
 
 function App() {

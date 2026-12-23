@@ -101,7 +101,7 @@ export default tseslint.config([
       "no-restricted-imports": noImports(
         [
           "@/services/**",
-          "@/host/layouts/**",
+          "@/host/shell/**",
           "@/host/pages/**",
           "@/host/AppSlot",
           "@/apps/**",

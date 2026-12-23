@@ -12,7 +12,7 @@ import { Loader } from "@/ui/Loader";
 import { cn } from "@/utils/cn";
 
 import { OutsideProviderError } from "./errors";
-import { usePagerContext } from "./PagerProvider";
+import { usePagerContext } from "./Pager";
 
 type LoaderEntry = {
   id: string;

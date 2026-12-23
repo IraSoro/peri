@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AlertProvider, useAlertsContext } from "@/host/layouts/Alerts";
-import { FooterProvider } from "@/host/layouts/Footer";
+import { AlertProvider, useAlertsContext } from "@/host/shell/Alerts";
+import { FooterProvider } from "@/host/shell/Footer";
 import { AppContext } from "@/sdk/shared/AppContext";
 import { service as cycles } from "@/services/cycles/service";
 import { localDateToTimestamp, toLocalDate } from "@/utils/dates";

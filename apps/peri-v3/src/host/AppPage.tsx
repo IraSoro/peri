@@ -1,5 +1,5 @@
 import { AppSlot } from "@/host/AppSlot";
-import { PageLayout } from "@/host/layouts/PageLayout";
+import { PageLayout } from "@/host/shell/PageLayout";
 
 /** A page of the app that shows the given apps one under another */
 export const AppPage = ({ appIds }: { appIds: string[] }) => {

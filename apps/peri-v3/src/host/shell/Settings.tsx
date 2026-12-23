@@ -3,13 +3,16 @@ import {
   CloudDownload,
   CloudUpload,
   Database,
+  FlaskConical,
   Globe,
   Menu,
   Star,
+  Trash2,
 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { useSettings } from "@/host/hooks";
+import { type Dev, useDev } from "@/host/dev/hooks";
+import { useAlert, useSettings } from "@/host/hooks";
 import { service as store } from "@/services/store/service";
 import {
   Accordion,
@@ -29,7 +32,6 @@ import { IconButton } from "@/ui/IconButton";
 import { GithubIcon } from "@/ui/icons/BrandIcons";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
-
 const LANGUAGES = [
   { value: "en", label: "English" },
   { value: "ru", label: "Русский" },
@@ -71,10 +73,10 @@ const LanguageSettings = ({ onChoose }: { onChoose: () => void }) => {
   );
 };
 
-const FILE_NAME = "peri.json";
-
 /** Downloads the config as a file */
 const exportData = () => {
+  const FILE_NAME = "peri.json";
+
   const blob = new Blob([JSON.stringify(store.get(), null, 2)], {
     type: "application/json",
   });
@@ -89,26 +91,42 @@ const exportData = () => {
   }, 1000);
 };
 
-type ImportResult = { ok: boolean; message: string };
-
-/** Replaces the config with the file. A bad file changes nothing */
-const importData = async (file: File): Promise<ImportResult> => {
+/**
+ * Replaces the config with the file. Returns why it cannot be imported, a bad
+ * file changes nothing
+ */
+const importData = async (file: File): Promise<string | undefined> => {
   let data: unknown;
   try {
     data = JSON.parse(await file.text());
-  } catch {
-    return { ok: false, message: "The file is not valid JSON." };
+  } catch (err) {
+    return `The file is not valid JSON. ${(err as Error).message}`;
   }
   const res = await store.replace(data);
   if (!res.ok) {
-    return { ok: false, message: res.error.message };
+    console.error(`[settings] import failed: ${res.error.message}`);
+    // The alert is small, the console has every problem
+    const [first] = res.error.message.split("; ");
+    return `The file is not a Peri backup. ${first}`;
   }
-  return { ok: true, message: "The data is imported." };
 };
 
 const DataSettings = () => {
   const input = useRef<HTMLInputElement>(null);
-  const [result, setResult] = useState<ImportResult>();
+  const alert = useAlert();
+
+  const importFile = async (file: File) => {
+    const error = await importData(file);
+    alert.show(
+      error
+        ? { type: "error", title: "Import failed", message: error }
+        : {
+            type: "success",
+            title: "Import",
+            message: "Your data is imported.",
+          },
+    );
+  };
 
   return (
     <AccordionItem value="data">
@@ -129,11 +147,6 @@ const DataSettings = () => {
           <CloudUpload className="size-5" />
           Import
         </AccordionRow>
-        {result && (
-          <Typography size={1} color={result.ok ? "secondary" : "menstrual"}>
-            {result.message}
-          </Typography>
-        )}
         <input
           ref={input}
           type="file"
@@ -144,7 +157,7 @@ const DataSettings = () => {
             // Lets the same file be chosen again
             event.target.value = "";
             if (file) {
-              void importData(file).then(setResult);
+              void importFile(file);
             }
           }}
         />
@@ -153,18 +166,59 @@ const DataSettings = () => {
   );
 };
 
+/** The debug tools, shown in development only */
+const DevSettings = ({ dev, onChoose }: { dev: Dev; onChoose: () => void }) => {
+  return (
+    <>
+      <Typography size={1} color="secondary" className="mt-4">
+        Developer
+      </Typography>
+      <AccordionItem value="test-data">
+        <AccordionTrigger>
+          <FlaskConical className="size-5" />
+          <span className="me-auto">Test data</span>
+        </AccordionTrigger>
+        <AccordionContent>
+          {dev.presets.map((preset) => {
+            return (
+              <AccordionRow
+                key={preset.name}
+                onClick={() => {
+                  void dev.setPreset(preset.name);
+                  onChoose();
+                }}
+              >
+                {preset.label}
+              </AccordionRow>
+            );
+          })}
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionRow
+        onClick={() => {
+          void dev.clearData();
+        }}
+      >
+        <Trash2 className="size-5" />
+        Clear data
+      </AccordionRow>
+    </>
+  );
+};
+
 /** The groups of settings, one is open at a time */
 const SettingsGroups = () => {
   const [open, setOpen] = useState<string[]>([]);
+  const dev = useDev();
+  const close = () => {
+    setOpen([]);
+  };
 
   return (
     <Accordion variant="plain" value={open} onValueChange={setOpen}>
-      <LanguageSettings
-        onChoose={() => {
-          setOpen([]);
-        }}
-      />
+      <LanguageSettings onChoose={close} />
       <DataSettings />
+      {dev.enabled && <DevSettings dev={dev} onChoose={close} />}
     </Accordion>
   );
 };
@@ -226,7 +280,7 @@ export const Settings = () => {
       />
       <DialogContent>
         <DialogHeader title="Settings" />
-        <div className="flex flex-col gap-8 p-4 md:p-6">
+        <div className="flex flex-col gap-8 overflow-y-auto p-4 md:p-6">
           <SettingsGroups />
           <About />
         </div>

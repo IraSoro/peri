@@ -32,6 +32,11 @@ async function bootstrap() {
   await import("@/algorithms/median-menstruation/algorithm");
   await import("@/algorithms/median-ovulation/algorithm");
 
+  if (import.meta.env.DEV) {
+    const dev = await import("@/host/dev/service");
+    await dev.start();
+  }
+
   await import("@/apps/Calendar/App");
   await import("@/apps/CycleInfo/App");
   await import("@/apps/PeriodStatus/App");

@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 
-import { useAlertsContext } from "@/host/layouts/Alerts";
+import { useAlertsContext } from "@/host/shell/Alerts";
 import { NoDataError, PermissionError } from "@/sdk/apps/errors";
 import { AppContext } from "@/sdk/shared/AppContext";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";

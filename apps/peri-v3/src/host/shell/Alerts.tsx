@@ -111,7 +111,7 @@ export const AlertStack = () => {
   }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-10 z-30 flex flex-col-reverse gap-2 px-3 md:bottom-14">
+    <div className="pointer-events-none absolute inset-x-0 bottom-10 z-60 flex flex-col-reverse gap-2 px-3 md:bottom-14">
       {alerts.map((alert) => {
         return (
           <div
