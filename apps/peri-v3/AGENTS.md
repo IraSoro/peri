@@ -24,13 +24,15 @@ A DOM test starts with `// @vitest-environment jsdom` and is named
 ## Folders in `src`
 
 ```plain
-main.tsx, App.tsx    start of the app and the provider tree
+main.tsx, App.tsx    start of the app (imports the parts in order) and the provider tree
 host/                the platform: our shell around the apps
   layouts/           Header, Footer, PagerProvider, Alerts, HostAppLayout
   AppSlot.tsx        renders an app by id, with its permissions
   AppPage.tsx        a page of the config: its apps one under another
   WelcomeFlow.tsx    the pages a new user sees first
-  hooks.ts           host hooks (alerts, footer loader, header button)
+  types.ts           the data the host keeps in `host.data` of the config
+  bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event in `main.tsx`
+  hooks.ts           host hooks (alerts, footer loader, header button, settings)
 sdk/                 the public API for apps: hooks and define functions
   apps/ algorithms/ cycles/ predictions/ shared/
 apps/                the built-in apps
@@ -39,7 +41,6 @@ services/            low-level services and the store, trusting, no permissions
 ui/                  shared UI parts (buttons, dialog, accordion, ...)
   icons/             our own icons, React components colored with `fill-*` and `stroke-*` classes
 utils/               cn.ts and dates.ts
-dev/                 dev-only helpers (the `?seed=` data)
 assets/              images
 ```
 

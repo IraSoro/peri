@@ -40,6 +40,7 @@ export interface ConfigV2 {
    * Incremented on every config change (optimistic concurrency)
    */
   revision: number;
+  host: Host;
   core: Core;
   cycles: Cycle[];
   /**
@@ -54,7 +55,7 @@ export interface ConfigV2 {
 /**
  * Host app identity and private storage
  */
-export interface Core {
+export interface Host {
   /**
    * Host app identifier
    */
@@ -67,6 +68,18 @@ export interface Core {
    * Host app KV storage. Format is up to the host app
    */
   data: {};
+}
+/**
+ * What the core of the platform keeps
+ */
+export interface Core {
+  /**
+   * Id of the chosen algorithm, keyed by prediction type
+   */
+  active_algorithms?: {
+    menstruation?: string;
+    ovulation?: string;
+  };
 }
 /**
  * Menstrual cycle history entry

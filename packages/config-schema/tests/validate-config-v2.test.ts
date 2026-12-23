@@ -27,11 +27,11 @@ describe("validateConfigV2", () => {
   });
 
   it("reports missing required fields with the full path", () => {
-    const { core: _core, ...rest } = fixture();
+    const { host: _host, ...rest } = fixture();
     const result = validateConfigV2(rest);
     expect(result).toEqual({
       ok: false,
-      errors: [expect.objectContaining({ code: "required", path: "/core" })],
+      errors: [expect.objectContaining({ code: "required", path: "/host" })],
     });
   });
 

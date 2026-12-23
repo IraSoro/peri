@@ -10,7 +10,7 @@ import { useCycles } from "@/sdk/cycles/hooks";
 import type { Cycle } from "@/sdk/cycles/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as algorithms } from "@/services/algorithms/service";
-import type { CoreData, PredictionType } from "@/services/store/types";
+import type { PredictionType } from "@/services/store/types";
 import { toLocalDate } from "@/utils/dates";
 
 import { useAccess } from "../shared/useAccess";
@@ -118,8 +118,7 @@ function useCyclePredictions(
 
   const stored = config.cycles;
   const predictedBy = config.predictions[type]?.algorithm_id;
-  const data: CoreData = config.core.data;
-  const activeId = data.active_algorithms?.[type];
+  const activeId = config.core.active_algorithms?.[type];
   const index = stored.findIndex((input) => {
     return cycle?.start.equals(toLocalDate(input.start_date));
   });

@@ -93,7 +93,7 @@ describe("core service", () => {
       expect(service.getActiveAlgorithm("menstruation")).toBeUndefined();
     });
 
-    it("stores the choice in core.data and runs the algorithm", async () => {
+    it("stores the choice and runs the algorithm", async () => {
       const { store, algorithms, service } = await setup();
       const entry = counting();
       await algorithms.register(manifest("a"), entry);

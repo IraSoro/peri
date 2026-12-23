@@ -12,7 +12,7 @@ import { service as apps } from "@/services/apps/service";
 import type { AppEntry } from "@/services/apps/types";
 import type { Service as StoreService } from "@/services/store/service";
 import { service as store } from "@/services/store/service";
-import type { CoreData, PredictionType } from "@/services/store/types";
+import type { PredictionType } from "@/services/store/types";
 
 import { removeOvulationOnPeriodDays, trimToLoggedPeriod } from "./correct";
 import type { CoreOperationResult, PredictionCorrector } from "./types";
@@ -95,18 +95,14 @@ export class Service {
     // Only the stale entry is dropped, the algorithm isn't made active for
     // the new type
     const stale = await this.#store.update((config) => {
-      const data: CoreData = config.core.data;
       const active = Object.fromEntries(
-        Object.entries(data.active_algorithms ?? {}).filter(
+        Object.entries(config.core.active_algorithms ?? {}).filter(
           ([type, activeId]) => {
             return activeId !== manifest.id || type === manifest.type;
           },
         ),
       );
-      return {
-        ...config,
-        core: { ...config.core, data: { ...data, active_algorithms: active } },
-      };
+      return { ...config, core: { ...config.core, active_algorithms: active } };
     });
     if (!stale.ok) {
       return {
@@ -114,10 +110,9 @@ export class Service {
         error: { code: "invalid_data", message: stale.error.message },
       };
     }
-    const data: CoreData = this.#store.get().core.data;
-    const active = Object.values(data.active_algorithms ?? {}).includes(
-      manifest.id,
-    );
+    const active = Object.values(
+      this.#store.get().core.active_algorithms ?? {},
+    ).includes(manifest.id);
     return active ? this.#recompute() : { ok: true };
   }
 
@@ -131,16 +126,14 @@ export class Service {
       };
     }
     const dropped = await this.#store.update((config) => {
-      const data: CoreData = config.core.data;
       const active = Object.fromEntries(
-        Object.entries(data.active_algorithms ?? {}).filter(([, activeId]) => {
-          return activeId !== id;
-        }),
+        Object.entries(config.core.active_algorithms ?? {}).filter(
+          ([, activeId]) => {
+            return activeId !== id;
+          },
+        ),
       );
-      return {
-        ...config,
-        core: { ...config.core, data: { ...data, active_algorithms: active } },
-      };
+      return { ...config, core: { ...config.core, active_algorithms: active } };
     });
     if (!dropped.ok) {
       return {
@@ -181,8 +174,7 @@ export class Service {
 
   /** The id of the algorithm chosen for a prediction type */
   getActiveAlgorithm(type: PredictionType): string | undefined {
-    const data: CoreData = this.#store.get().core.data;
-    return data.active_algorithms?.[type];
+    return this.#store.get().core.active_algorithms?.[type];
   }
 
   /** Chooses the algorithm for a prediction type and recalculates */
@@ -213,17 +205,13 @@ export class Service {
     }
 
     const res = await this.#store.update((config) => {
-      const data: CoreData = config.core.data;
       return {
         ...config,
         core: {
           ...config.core,
-          data: {
-            ...data,
-            active_algorithms: {
-              ...data.active_algorithms,
-              [type]: algorithmId,
-            },
+          active_algorithms: {
+            ...config.core.active_algorithms,
+            [type]: algorithmId,
           },
         },
       };
@@ -236,25 +224,6 @@ export class Service {
     }
 
     return this.#recompute();
-  }
-
-  /** Marks the first run of the app as finished */
-  async setInitialized(): Promise<CoreOperationResult> {
-    const res = await this.#store.update((config) => {
-      const data: CoreData = config.core.data;
-      return {
-        ...config,
-        core: { ...config.core, data: { ...data, initialized: true } },
-      };
-    });
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: { code: "invalid_data", message: res.error.message },
-      };
-    }
-
-    return { ok: true };
   }
 
   /** Recalculates and saves the predictions. The result is the first failure */
@@ -284,10 +253,11 @@ export class Service {
     predictions: ConfigV2["predictions"];
     result: CoreOperationResult;
   }> {
-    const data: CoreData = snapshot.core.data;
     let predictions = snapshot.predictions;
     let result: CoreOperationResult = { ok: true };
-    for (const id of new Set(Object.values(data.active_algorithms ?? {}))) {
+    for (const id of new Set(
+      Object.values(snapshot.core.active_algorithms ?? {}),
+    )) {
       // The default config stores the manifest before the code registers.
       // Registering recomputes predictions
       if (!this.#algorithms.isRegistered(id)) {

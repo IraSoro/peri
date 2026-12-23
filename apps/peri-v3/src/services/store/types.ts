@@ -22,13 +22,3 @@ export interface StoreBackend {
 }
 
 export type PredictionType = AlgorithmManifest["type"];
-
-export interface PageConfig {
-  apps: string[];
-}
-
-export interface CoreData {
-  active_algorithms?: Partial<Record<PredictionType, string>>;
-  pages?: PageConfig[];
-  initialized?: boolean;
-}

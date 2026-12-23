@@ -1,12 +1,11 @@
 import { Temporal } from "temporal-polyfill";
 
-import type { ConfigV2, Cycle } from "@repo/config-schema/config-v2.schema";
+import type { Cycle } from "@repo/config-schema/config-v2.schema";
 import { validateConfigV1 } from "@repo/config-schema/validate-config-v1";
 
-import type { CoreData } from "@/services/store/types";
 import { instantToTimestamp } from "@/utils/dates";
 
-import { createDefaultConfig, createEmptyConfig } from "./defaults";
+import { createEmptyConfig } from "./defaults";
 import type { MigrateOperation } from "./types";
 
 export const initEmptyConfig: MigrateOperation = (data: unknown) => {
@@ -87,40 +86,6 @@ export const v1ToV2: MigrateOperation = (data: unknown) => {
     data: {
       ...createEmptyConfig(),
       cycles: cycles.reverse(),
-    },
-  };
-};
-
-export const initDefaults: MigrateOperation = (data: unknown) => {
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
-    return { ok: true, data };
-  }
-  const config = data as Partial<ConfigV2>;
-  if (config.version !== 2) {
-    return { ok: true, data };
-  }
-
-  const defaults = createDefaultConfig();
-  const coreData: CoreData = config.core?.data ?? {};
-  const defaultData: CoreData = defaults.core.data;
-  return {
-    ok: true,
-    data: {
-      ...config,
-      core: {
-        ...config.core,
-        data: {
-          ...coreData,
-          active_algorithms:
-            coreData.active_algorithms ?? defaultData.active_algorithms,
-          pages: coreData.pages ?? defaultData.pages,
-          initialized: coreData.initialized ?? (config.cycles?.length ?? 0) > 0,
-        },
-      },
-      algorithms: config.algorithms?.length
-        ? config.algorithms
-        : defaults.algorithms,
-      apps: config.apps?.length ? config.apps : defaults.apps,
     },
   };
 };

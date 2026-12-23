@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
 
-import { createDefaultConfig } from "./defaults";
+import { createEmptyConfig } from "./defaults";
 import { Service } from "./service";
 import type { StoreBackend, StoreOperationResult } from "./types";
 
@@ -48,12 +48,12 @@ const openCycle = {
 
 describe("store service", () => {
   describe("load", () => {
-    it("creates and persists the default config for empty storage", async () => {
+    it("creates and persists an empty config for empty storage", async () => {
       const { backend, service } = await createLoaded(null);
 
-      expect(service.get()).toEqual(createDefaultConfig());
+      expect(service.get()).toEqual(createEmptyConfig());
       expect(backend.write).toHaveBeenCalledTimes(1);
-      expect(backend.stored()).toEqual(createDefaultConfig());
+      expect(backend.stored()).toEqual(createEmptyConfig());
     });
 
     it("migrates a v1 config and persists the result", async () => {
@@ -94,7 +94,7 @@ describe("store service", () => {
     });
 
     it("fails with invalid_config for data that breaks the schema", async () => {
-      const backend = createBackend({ ...createDefaultConfig(), cycles: 1 });
+      const backend = createBackend({ ...createEmptyConfig(), cycles: 1 });
       const service = new Service(backend.backend);
 
       const res = await service.load();
@@ -108,7 +108,7 @@ describe("store service", () => {
 
     it("fails with invalid_config for a broken domain rule", async () => {
       const backend = createBackend({
-        ...createDefaultConfig(),
+        ...createEmptyConfig(),
         cycles: [{ ...closedCycle, end_date: null }, openCycle],
       });
       const service = new Service(backend.backend);
@@ -259,6 +259,61 @@ describe("store service", () => {
 
       const res = await service.update((config) => config);
       expect(res).toEqual({ ok: true });
+    });
+  });
+
+  describe("replace", () => {
+    it("migrates the data, bumps the revision and persists", async () => {
+      const { backend, service } = await createLoaded();
+
+      const res = await service.replace({
+        version: 1,
+        cycles: [
+          {
+            cycleLength: 0,
+            periodLength: 5,
+            startDate: new Date("2025-05-28T00:00:00.000Z").toString(),
+          },
+        ],
+        language: "en",
+        theme: "dark",
+        isNotificationEnabled: false,
+        lastNotificationId: 0,
+        maxNumberOfDisplayedCycles: 6,
+      });
+
+      expect(res).toEqual({ ok: true });
+      expect(service.get().cycles).toHaveLength(1);
+      expect(service.get().revision).toBe(1);
+      expect((backend.stored() as ConfigV2).cycles).toHaveLength(1);
+    });
+
+    it("changes nothing when the data is bad", async () => {
+      const { backend, service } = await createLoaded();
+      const before = service.get();
+      const writes = backend.write.mock.calls.length;
+
+      const notObject = await service.replace([]);
+      const broken = await service.replace({ version: 2, cycles: "no" });
+
+      expect(notObject).toMatchObject({ ok: false });
+      expect(broken).toMatchObject({ ok: false });
+      expect(service.get()).toEqual(before);
+      expect(backend.write.mock.calls).toHaveLength(writes);
+    });
+  });
+
+  describe("migrate event", () => {
+    it("saves what a listener puts into the data", async () => {
+      const { backend, service } = await createLoaded();
+      service.addEventListener("migrate", (event) => {
+        event.data = { ...(event.data as ConfigV2), cycles: [openCycle] };
+      });
+
+      await service.replace(service.get());
+
+      expect(service.get().cycles).toEqual([openCycle]);
+      expect((backend.stored() as ConfigV2).cycles).toEqual([openCycle]);
     });
   });
 

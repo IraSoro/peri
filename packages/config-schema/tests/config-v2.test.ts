@@ -19,7 +19,8 @@ const communityManifest = {
 const config = {
   version: 2,
   revision: 0,
-  core: { id: "peri", version: "3.0.0", data: {} },
+  host: { id: "peri", version: "3.0.0", data: {} },
+  core: {},
   cycles: [],
   predictions: {},
   algorithms: [],
@@ -59,7 +60,7 @@ describe("config v2", () => {
       validate({
         ...config,
         extra: 1,
-        core: { ...config.core, extra: 1 },
+        host: { ...config.host, extra: 1 },
         cycles: [{ ...currentCycle, extra: 1 }],
         predictions: {
           menstruation: { algorithm_id: "a", days: [], probability: 0.5 },
@@ -103,9 +104,9 @@ describe("config v2", () => {
     expect(validate({ ...config, cycles: [cycle] })).toBe(false);
   });
 
-  it("rejects a non-semver core version", () => {
-    const core = { ...config.core, version: "3.0" };
-    expect(validate({ ...config, core })).toBe(false);
+  it("rejects a non-semver host version", () => {
+    const host = { ...config.host, version: "3.0" };
+    expect(validate({ ...config, host })).toBe(false);
   });
 
   it("requires `data` on apps", () => {

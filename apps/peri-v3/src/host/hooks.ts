@@ -5,16 +5,35 @@ import { useAlertsContext } from "@/host/layouts/Alerts";
 import { useFooterContext } from "@/host/layouts/Footer";
 import { useHeaderContext } from "@/host/layouts/Header";
 import { usePagerContext } from "@/host/layouts/PagerProvider";
+import type { HostData, PageConfig, Settings } from "@/host/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
-import { service as core } from "@/services/core/service";
-import type { CoreData, PageConfig } from "@/services/store/types";
+import { service as store } from "@/services/store/service";
+
+/** The data of the host and the function that changes a part of it */
+const useHostData = (): [
+  HostData,
+  (change: (data: HostData) => HostData) => void,
+] => {
+  const data = useStoreSelector((config): HostData => {
+    return config.host.data;
+  });
+  const save = useCallback((change: (data: HostData) => HostData) => {
+    void store.update((config) => {
+      const current: HostData = config.host.data;
+      return {
+        ...config,
+        host: { ...config.host, data: { ...current, ...change(current) } },
+      };
+    });
+  }, []);
+
+  return [data, save];
+};
 
 /** The list of pages from the config */
 export const usePages = (): PageConfig[] => {
-  return useStoreSelector((config) => {
-    const data: CoreData = config.core.data;
-    return data.pages ?? [];
-  });
+  const [data] = useHostData();
+  return data.pages ?? [];
 };
 
 /** Tells whether the user has finished the first setup of the app */
@@ -26,15 +45,32 @@ export const useAppConfigured = (): boolean => {
 
 /** Tells whether the first run is finished, and finishes it */
 export const useAppInitialized = (): [boolean, () => void] => {
-  const initialized = useStoreSelector((config) => {
-    const data: CoreData = config.core.data;
-    return data.initialized === true;
-  });
+  const [data, save] = useHostData();
   const setInitialized = useCallback(() => {
-    void core.setInitialized();
-  }, []);
+    save(() => {
+      return { initialized: true };
+    });
+  }, [save]);
 
-  return [initialized, setInitialized];
+  return [data.initialized === true, setInitialized];
+};
+
+/** The settings of the app, with the defaults, and the function that changes them */
+export const useSettings = (): [
+  Settings,
+  (patch: Partial<Settings>) => void,
+] => {
+  const [data, save] = useHostData();
+  const setSettings = useCallback(
+    (patch: Partial<Settings>) => {
+      save((current) => {
+        return { settings: { ...current.settings, ...patch } };
+      });
+    },
+    [save],
+  );
+
+  return [{ language: "en", ...data.settings }, setSettings];
 };
 
 /**

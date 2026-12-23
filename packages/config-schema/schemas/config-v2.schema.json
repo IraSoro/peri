@@ -14,7 +14,7 @@
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
     },
-    "Core": {
+    "Host": {
       "description": "Host app identity and private storage",
       "type": "object",
       "properties": {
@@ -34,6 +34,27 @@
         }
       },
       "required": ["id", "version", "data"]
+    },
+    "Core": {
+      "description": "What the core of the platform keeps",
+      "type": "object",
+      "properties": {
+        "active_algorithms": {
+          "description": "Id of the chosen algorithm, keyed by prediction type",
+          "type": "object",
+          "properties": {
+            "menstruation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ovulation": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     },
     "Cycle": {
       "description": "Menstrual cycle history entry",
@@ -262,6 +283,9 @@
       "type": "integer",
       "minimum": 0
     },
+    "host": {
+      "$ref": "#/$defs/Host"
+    },
     "core": {
       "$ref": "#/$defs/Core"
     },
@@ -297,6 +321,7 @@
   "required": [
     "version",
     "revision",
+    "host",
     "core",
     "cycles",
     "predictions",

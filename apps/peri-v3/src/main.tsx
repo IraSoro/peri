@@ -3,6 +3,7 @@ import "@/tailwind.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { initHostData } from "@/host/bootstrap/migrate";
 import { NoDataError } from "@/sdk/apps/errors";
 
 async function bootstrap() {
@@ -12,7 +13,17 @@ async function bootstrap() {
     `[bootstrap] ${import.meta.env.VITE_APP_NAME} v${import.meta.env.VITE_APP_VERSION} starting (${import.meta.env.MODE})`,
   );
 
-  await import("@/services/store/service");
+  const { service: store } = await import("@/services/store/service");
+  store.addEventListener("migrate", (event) => {
+    event.data = initHostData(event.data);
+  });
+  // NOTE: The store has loaded already, this runs the migrations on its
+  // config again
+  const replaced = await store.replace(store.get());
+  if (!replaced.ok) {
+    console.error(`[bootstrap] host data failed: ${replaced.error.message}`);
+  }
+
   await import("@/services/apps/service");
   await import("@/services/algorithms/service");
   await import("@/services/cycles/service");
@@ -20,11 +31,6 @@ async function bootstrap() {
 
   await import("@/algorithms/median-menstruation/algorithm");
   await import("@/algorithms/median-ovulation/algorithm");
-
-  // Dev only, `?seed=<name>` loads test cycles. Vite drops it from a build
-  if (import.meta.env.DEV) {
-    await import("@/dev/seed");
-  }
 
   await import("@/apps/Calendar/App");
   await import("@/apps/CycleInfo/App");
