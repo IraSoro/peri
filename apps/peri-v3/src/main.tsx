@@ -4,6 +4,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { bootstrap } from "@/host/bootstrap/bootstrap";
+import { ErrorScreen } from "@/host/bootstrap/ErrorScreen";
+import { AlertProvider } from "@/host/shell/Alerts";
 import { NoDataError } from "@/sdk/apps/errors";
 
 const root = createRoot(document.getElementById("root")!, {
@@ -26,6 +28,14 @@ bootstrap()
       </StrictMode>,
     );
   })
-  .catch((err) =>
-    console.error(`[bootstrap] failed ${(err as Error).message}`),
-  );
+  .catch((err: unknown) => {
+    const error = err instanceof Error ? err : new Error(String(err));
+    console.error(`[bootstrap] failed ${error.message}`);
+    root.render(
+      <StrictMode>
+        <AlertProvider>
+          <ErrorScreen error={error} />
+        </AlertProvider>
+      </StrictMode>,
+    );
+  });

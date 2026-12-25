@@ -8,6 +8,7 @@ import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as apps } from "@/services/apps/service";
 import { Button } from "@/ui/Button";
 import { Typography } from "@/ui/Typography";
+import { copyText } from "@/utils/clipboard";
 
 const describe = (id: string, error: unknown): string => {
   const message =
@@ -124,23 +125,6 @@ const NoDataFallback = ({
   );
 };
 
-const copyWithSelection = (text: string): boolean => {
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.style.cssText =
-    "position:fixed;top:0;left:-9999px;font-size:16px;opacity:0";
-  document.body.append(field);
-  field.select();
-  field.setSelectionRange(0, text.length);
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    field.remove();
-  }
-};
-
 const ErrorFallback = ({
   title,
   details,
@@ -150,20 +134,7 @@ const ErrorFallback = ({
 }) => {
   const { showAlert } = useAlertsContext();
   const copy = () => {
-    // The clipboard API exists only on secure pages, a dev server opened by
-    // IP address on a phone is not one. Then the old way has to do
-    const done =
-      window.isSecureContext && navigator.clipboard
-        ? navigator.clipboard.writeText(details).then(
-            () => {
-              return true;
-            },
-            () => {
-              return copyWithSelection(details);
-            },
-          )
-        : Promise.resolve(copyWithSelection(details));
-    void done.then((ok) => {
+    void copyText(details).then((ok) => {
       if (ok) {
         showAlert({
           type: "success",

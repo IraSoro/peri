@@ -73,12 +73,22 @@ export class Service extends EventTarget {
 
   /** Reads the config from the backend, migrates and validates it */
   async load(): Promise<StoreOperationResult> {
-    const migrated = this.#migrate(await this.#backend.read());
-    if (!migrated.ok) {
-      return migrated;
+    let result: StoreOperationResult;
+    try {
+      const migrated = this.#migrate(await this.#backend.read());
+      result = migrated.ok ? await this.#commit(migrated.data) : migrated;
+    } catch (err) {
+      result = {
+        ok: false,
+        error: { code: "invalid_data", message: (err as Error).message },
+      };
+    }
+    if (result.ok) {
+      return result;
     }
 
-    return this.#commit(migrated.data);
+    const saved = await this.#backend.read({ raw: true });
+    return { ...result, data: typeof saved === "string" ? saved : null };
   }
 
   /**

@@ -32,6 +32,7 @@ import { IconButton } from "@/ui/IconButton";
 import { GithubIcon } from "@/ui/icons/BrandIcons";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
+import { downloadJson } from "@/utils/download";
 const LANGUAGES = [
   { value: "en", label: "English" },
   { value: "ru", label: "Русский" },
@@ -75,20 +76,7 @@ const LanguageSettings = ({ onChoose }: { onChoose: () => void }) => {
 
 /** Downloads the config as a file */
 const exportData = () => {
-  const FILE_NAME = "peri.json";
-
-  const blob = new Blob([JSON.stringify(store.get(), null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = FILE_NAME;
-  link.click();
-  // Some browsers start the download after the click returns
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
+  downloadJson("peri.json", JSON.stringify(store.get(), null, 2));
 };
 
 /**

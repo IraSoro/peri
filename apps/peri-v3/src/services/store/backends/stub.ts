@@ -7,7 +7,10 @@ export class Stub implements StoreBackend {
     this.#data = null;
   }
 
-  read(): Promise<unknown> {
+  read({ raw = false } = {}): Promise<unknown> {
+    if (raw && this.#data !== null) {
+      return Promise.resolve(JSON.stringify(this.#data));
+    }
     return Promise.resolve(structuredClone(this.#data));
   }
 

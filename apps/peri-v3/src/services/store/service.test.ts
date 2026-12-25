@@ -48,6 +48,23 @@ const openCycle = {
 
 describe("store service", () => {
   describe("load", () => {
+    it("gives back the saved text when it cannot be read", async () => {
+      const service = new Service({
+        read: ({ raw = false } = {}) => {
+          return raw
+            ? Promise.resolve("{broken")
+            : Promise.reject(new SyntaxError("broken"));
+        },
+        write: vi.fn(),
+      });
+
+      expect(await service.load()).toEqual({
+        ok: false,
+        error: { code: "invalid_data", message: "broken" },
+        data: "{broken",
+      });
+    });
+
     it("creates and persists an empty config for empty storage", async () => {
       const { backend, service } = await createLoaded(null);
 

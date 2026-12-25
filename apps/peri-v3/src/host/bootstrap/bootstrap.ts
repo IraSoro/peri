@@ -1,3 +1,4 @@
+import { BootstrapError } from "./errors";
 import { initHostData } from "./migrate";
 
 export const bootstrap = async (): Promise<void> => {
@@ -15,7 +16,10 @@ export const bootstrap = async (): Promise<void> => {
   });
   const loaded = await store.load();
   if (!loaded.ok) {
-    throw new Error(`load failed: ${loaded.error.message}`);
+    throw new BootstrapError(
+      `load failed: ${loaded.error.message}`,
+      loaded.data ?? null,
+    );
   }
 
   await import("@/services/apps/service");
