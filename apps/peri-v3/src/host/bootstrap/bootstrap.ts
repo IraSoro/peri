@@ -8,20 +8,24 @@ export const bootstrap = async (): Promise<void> => {
   );
 
   const { service: store } = await import("@/services/store/service");
+  // NOTE: We extend built-in store service migrations with our host-level migrations
+  // to initialize and migrate host app data.
   store.addEventListener("migrate", (event) => {
     event.data = initHostData(event.data);
   });
-  // NOTE: The store has loaded already, this runs the migrations on its
-  // config again
-  const replaced = await store.replace(store.get());
-  if (!replaced.ok) {
-    console.error(`[bootstrap] host data failed: ${replaced.error.message}`);
+  const loaded = await store.load();
+  if (!loaded.ok) {
+    throw new Error(`load failed: ${loaded.error.message}`);
   }
 
   await import("@/services/apps/service");
   await import("@/services/algorithms/service");
   await import("@/services/cycles/service");
-  await import("@/services/core/service");
+  const { service: core } = await import("@/services/core/service");
+  const started = await core.start();
+  if (!started.ok) {
+    console.error(`[core] first recompute failed: ${started.error.message}`);
+  }
 
   await import("@/algorithms/median-menstruation/algorithm");
   await import("@/algorithms/median-ovulation/algorithm");
