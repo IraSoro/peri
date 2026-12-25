@@ -28,9 +28,8 @@ main.tsx, App.tsx    start of the app and the provider tree
 host/                the platform: our shell around the apps
   shell/             what is around the apps: the layouts, header, footer, pager, alerts and the settings menu.
                      `host/hooks.ts` must not reach a file that imports it back (a loop breaks hot reload): that is why `headerContext.ts` is apart
-  AppSlot.tsx        renders an app by id, with its permissions
-  AppPage.tsx        a page of the config: its apps one under another
-  WelcomeFlow.tsx    the pages a new user sees first
+  slots/             places the host fills with content that is known only at run time, such as an app or a page of apps
+  flows/             sequences of pages that lead the user through a task, such as the first run
   types.ts           the data the host keeps in `host.data` of the config
   bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event. `bootstrap.ts`: starts the parts in order, called by `main.tsx`
   hooks.ts           host hooks (alerts, footer loader, header button, settings)

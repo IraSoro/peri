@@ -1,8 +1,8 @@
-import { AppSlot } from "@/host/AppSlot";
 import { PageLayout } from "@/host/shell/PageLayout";
+import { AppSlot } from "@/host/slots/AppSlot";
 
 /** A page of the app that shows the given apps one under another */
-export const AppPage = ({ appIds }: { appIds: string[] }) => {
+export const PageSlot = ({ appIds }: { appIds: string[] }) => {
   return (
     <PageLayout>
       {appIds.map((id) => {

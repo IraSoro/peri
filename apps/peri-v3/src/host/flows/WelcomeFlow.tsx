@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { manifest as calendarAppManifest } from "@/apps/Calendar/manifest";
-import { AppSlot } from "@/host/AppSlot";
 import {
   useActivePageId,
   useAppConfigured,
@@ -13,6 +12,7 @@ import {
 } from "@/host/hooks";
 import type { PageItem } from "@/host/shell/HostAppLayout";
 import { PageLayout } from "@/host/shell/PageLayout";
+import { AppSlot } from "@/host/slots/AppSlot";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
 
@@ -125,9 +125,13 @@ const InitializationPage = () => {
   );
 };
 
-/** The pages a new user goes through on the first launch */
-export const welcomeFlowPages: PageItem[] = [
+const PAGES: PageItem[] = [
   { id: WELCOME_ID, content: <WelcomePage /> },
   { id: SETUP_ID, content: <SetupPage /> },
   { id: INITIALIZATION_ID, content: <InitializationPage /> },
 ];
+
+/** The pages a new user goes through on the first launch */
+export const useWelcomeFlowPages = (): PageItem[] => {
+  return PAGES;
+};

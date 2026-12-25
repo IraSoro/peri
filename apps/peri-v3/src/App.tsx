@@ -2,14 +2,14 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 
 import { FadeTransition } from "@/ui/FadeTransition";
 
-import { AppPage } from "./host/AppPage";
-import { useAppInitialized, usePages } from "./host/hooks";
+import { useMainFlowPages } from "./host/flows/MainFlow";
+import { useWelcomeFlowPages } from "./host/flows/WelcomeFlow";
+import { useAppInitialized } from "./host/hooks";
 import { AlertProvider } from "./host/shell/Alerts";
 import { FooterProvider } from "./host/shell/Footer";
 import { HeaderProvider } from "./host/shell/Header";
-import { HostAppLayout, type PageItem } from "./host/shell/HostAppLayout";
+import { HostAppLayout } from "./host/shell/HostAppLayout";
 import { PagerProvider } from "./host/shell/Pager";
-import { welcomeFlowPages } from "./host/WelcomeFlow";
 
 function App() {
   // Once an i18n/locale layer exists, drive `dir` from the active locale
@@ -26,14 +26,9 @@ function App() {
   //
   // For now `dir` is set by hand in index.html.
 
-  const configPages = usePages();
   const [isInitialized] = useAppInitialized();
-  const mainFlowPages: PageItem[] = configPages.map((page, index) => {
-    return {
-      id: `page-${index}`,
-      content: <AppPage appIds={page.apps} />,
-    };
-  });
+  const mainFlowPages = useMainFlowPages();
+  const welcomeFlowPages = useWelcomeFlowPages();
 
   const appPages = isInitialized ? mainFlowPages : welcomeFlowPages;
 
