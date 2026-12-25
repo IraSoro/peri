@@ -24,7 +24,7 @@ A DOM test starts with `// @vitest-environment jsdom` and is named
 ## Folders in `src`
 
 ```plain
-main.tsx, App.tsx    start of the app (imports the parts in order) and the provider tree
+main.tsx, App.tsx    start of the app and the provider tree
 host/                the platform: our shell around the apps
   shell/             what is around the apps: the layouts, header, footer, pager, alerts and the settings menu.
                      `host/hooks.ts` must not reach a file that imports it back (a loop breaks hot reload): that is why `headerContext.ts` is apart
@@ -32,7 +32,7 @@ host/                the platform: our shell around the apps
   AppPage.tsx        a page of the config: its apps one under another
   WelcomeFlow.tsx    the pages a new user sees first
   types.ts           the data the host keeps in `host.data` of the config
-  bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event in `main.tsx`
+  bootstrap/         what the app adds to the services at start. `migrate.ts`: the built-in apps, algorithms and pages, set on the store's `migrate` event. `bootstrap.ts`: starts the parts in order, called by `main.tsx`
   hooks.ts           host hooks (alerts, footer loader, header button, settings)
   dev/               debug tools, not in a build: `useDev()` for the Developer part of the settings, `?preset=<name>:<count>:<variation>` or `VITE_DEV_PRESET` in `.env.local` (the address wins)
 sdk/                 the public API for apps: hooks and define functions
