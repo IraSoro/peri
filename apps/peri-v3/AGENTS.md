@@ -39,6 +39,7 @@ sdk/                 the public API for apps: hooks and define functions
 apps/                the built-in apps
 algorithms/          the built-in algorithms
 services/            low-level services and the store, trusting, no permissions
+  <name>/           `impl.ts`: what the service does, importing it starts nothing. `service.ts`: the shared instance the app imports
 ui/                  shared UI parts (buttons, dialog, accordion, ...)
   icons/             our own icons, React components colored with `fill-*` and `stroke-*` classes
 utils/               cn.ts and dates.ts

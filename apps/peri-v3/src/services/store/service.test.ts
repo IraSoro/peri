@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
 
 import { createEmptyConfig } from "./defaults";
-import { Service } from "./service";
+import { Service } from "./impl";
 import type { StoreBackend, StoreOperationResult } from "./types";
 
 function createBackend(initial: unknown = null) {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { Service as AlgorithmsService } from "@/services/algorithms/service";
-import { Service as AppsService } from "@/services/apps/service";
-import { Service as CoreService } from "@/services/core/service";
+import { Service as AlgorithmsService } from "@/services/algorithms/impl";
+import { Service as AppsService } from "@/services/apps/impl";
+import { Service as CoreService } from "@/services/core/impl";
 import { Stub } from "@/services/store/backends/stub";
+import { Service as StoreService } from "@/services/store/impl";
 import { initEmptyConfig } from "@/services/store/migrate";
-import { Service as StoreService } from "@/services/store/service";
 
 import { createAppApi } from "./api";
 import type { CommunityAppManifest, InternalAppManifest } from "./types";

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { Stub } from "@/services/store/backends/stub";
+import { Service as StoreService } from "@/services/store/impl";
 import { initEmptyConfig } from "@/services/store/migrate";
-import { Service as StoreService } from "@/services/store/service";
 
-import { Service } from "./service";
+import { Service } from "./impl";
 import type { CycleInput } from "./types";
 
 const JAN_1 = "2025-01-01T00:00:00.000Z";

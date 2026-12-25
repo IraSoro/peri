@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
 
 import { Stub } from "@/services/store/backends/stub";
+import { Service as StoreService } from "@/services/store/impl";
 import { initEmptyConfig } from "@/services/store/migrate";
-import { Service as StoreService } from "@/services/store/service";
 
-import { Service } from "./service";
+import { Service } from "./impl";
 import type { AppEntry } from "./types";
 
 function internal(id: string): AppManifest {
