@@ -7,6 +7,7 @@ import { AppContext } from "@/sdk/shared/AppContext";
 import { service as algorithms } from "@/services/algorithms/service";
 import { service as cycles } from "@/services/cycles/service";
 import { service as store } from "@/services/store/service";
+import { startTranslations } from "@/translations/i18n";
 
 import { CycleInfoApp } from "./App";
 
@@ -25,6 +26,7 @@ const iso = (date: Temporal.PlainDate) => {
 };
 
 beforeAll(async () => {
+  await startTranslations();
   await algorithms.register(
     {
       manifest_version: 1,

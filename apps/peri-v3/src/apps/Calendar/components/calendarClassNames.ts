@@ -21,13 +21,13 @@ export const calendarClassNames = {
     defaultClassNames.button_next,
   ),
   month_caption: cn(
-    "flex w-full text-base-primary font-bold text-sm md:text-xl items-center justify-center h-10 lg:text-2xl",
+    "flex w-full capitalize text-base-primary font-bold text-sm md:text-xl items-center justify-center h-10 lg:text-2xl",
     defaultClassNames.month_caption,
   ),
   month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
   weekdays: cn("flex", defaultClassNames.weekdays),
   weekday: cn(
-    "flex flex-1 items-center justify-center text-sm md:text-xl text-base-secondary aspect-square font-normal select-none",
+    "flex flex-1 items-center justify-center text-sm md:text-xl text-base-secondary aspect-square font-normal capitalize select-none",
     defaultClassNames.weekday,
   ),
   week: cn("flex w-full", defaultClassNames.week),

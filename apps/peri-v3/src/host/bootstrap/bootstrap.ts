@@ -1,3 +1,5 @@
+import { startTranslations } from "@/translations/i18n";
+
 import { BootstrapError } from "./errors";
 import { initHostData } from "./migrate";
 
@@ -43,6 +45,8 @@ export const bootstrap = async (): Promise<void> => {
   await import("@/apps/CycleInfo/App");
   await import("@/apps/PeriodStatus/App");
   await import("@/apps/PhaseInfo/App");
+
+  await startTranslations();
 
   console.info(
     `[bootstrap] ready in ${(performance.now() - start).toFixed(1)}ms`,

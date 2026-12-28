@@ -2,6 +2,7 @@ import { Info } from "lucide-react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 import {
   Dialog,
   DialogContent,
@@ -33,22 +34,25 @@ const phaseIconColors: Record<Phase, string> = {
 };
 
 export const PeriodInfo = ({ phase }: { phase: Phase }) => {
+  const { t } = useTranslation();
   const highChance = phase === "ovulation";
   const PhaseIcon = phaseIcons[phase];
   const ChanceIcon = highChance ? ChanceHighIcon : ChanceLowIcon;
   return (
     <div className="flex items-center gap-3 md:gap-4">
       <PeriodInfoItem
-        label={phase}
+        label={t(`apps.periodStatus.phases.${phase}`)}
         icon={<PhaseIcon className={phaseIconColors[phase]} />}
-        title="Current phase"
-        info="The part of the cycle you are in now."
+        title={t("apps.periodStatus.currentPhase")}
+        info={t("apps.periodStatus.currentPhaseInfo")}
       />
       <PeriodInfoItem
-        label={highChance ? "High" : "Low"}
+        label={t(
+          highChance ? "apps.periodStatus.high" : "apps.periodStatus.low",
+        )}
         icon={<ChanceIcon className={phaseIconColors[phase]} />}
-        title="Pregnancy chance"
-        info="How likely you are to get pregnant now."
+        title={t("apps.periodStatus.pregnancyChance")}
+        info={t("apps.periodStatus.pregnancyChanceInfo")}
       />
     </div>
   );
@@ -62,18 +66,21 @@ type PeriodInfoItemProps = {
 };
 
 const PeriodInfoItem = ({ label, title, info, icon }: PeriodInfoItemProps) => {
+  const { t } = useTranslation();
   return (
     <div className="flex gap-0.5 md:gap-1">
       <div className="flex items-center gap-0.5 md:gap-1">
         {icon}
-        <Typography size={2} className="capitalize">
-          {label}
-        </Typography>
+        <Typography size={2}>{label}</Typography>
       </div>
       <Dialog>
         <DialogTrigger
           render={
-            <IconButton size="sm" color="ternary" aria-label={`About ${label}`}>
+            <IconButton
+              size="sm"
+              color="ternary"
+              aria-label={t("apps.periodStatus.about", { label })}
+            >
               <Info />
             </IconButton>
           }

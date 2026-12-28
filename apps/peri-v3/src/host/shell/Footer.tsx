@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { useTranslation } from "@/translations/i18n";
 import { Loader } from "@/ui/Loader";
 import { cn } from "@/utils/cn";
 
@@ -121,6 +122,7 @@ const HintLine = ({ shown, Icon, text }: HintLineProps) => {
  * only on the last one. Nothing is shown while a page blocks the swipe forward
  */
 const SwipeHint = () => {
+  const { t } = useTranslation();
   const { canGoNext, canGoPrev, nextBlocked } = usePagerContext();
 
   return (
@@ -128,12 +130,12 @@ const SwipeHint = () => {
       <HintLine
         shown={canGoPrev && !canGoNext && !nextBlocked}
         Icon={ChevronsDown}
-        text="Swipe to return"
+        text={t("footer.swipeToReturn")}
       />
       <HintLine
         shown={canGoNext && !nextBlocked}
         Icon={ChevronsUp}
-        text="Swipe to continue"
+        text={t("footer.swipeToContinue")}
       />
     </div>
   );

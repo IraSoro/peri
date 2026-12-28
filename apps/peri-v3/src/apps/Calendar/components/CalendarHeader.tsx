@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type DayPickerLocale } from "react-day-picker";
 
 import { IconButton } from "@/ui/IconButton";
 import { cn } from "@/utils/cn";
@@ -30,10 +30,14 @@ const leaveClasses = {
     "animate-out fade-out slide-out-to-right-6 fill-mode-forwards duration-200 ease-out",
 };
 
-type MonthTitleProps = { month: Date; dir: "ltr" | "rtl" };
+type MonthTitleProps = {
+  month: Date;
+  dir: "ltr" | "rtl";
+  locale: DayPickerLocale;
+};
 
 /** The title of the month. A new month slides in while the old one slides out */
-const MonthTitle = ({ month, dir }: MonthTitleProps) => {
+const MonthTitle = ({ month, dir, locale }: MonthTitleProps) => {
   const [current, setCurrent] = useState(month);
   const [leaving, setLeaving] = useState<Date | null>(null);
   const [forward, setForward] = useState(true);
@@ -78,7 +82,7 @@ const MonthTitle = ({ month, dir }: MonthTitleProps) => {
             fromEnd ? leaveClasses.toStart : leaveClasses.toEnd,
           )}
         >
-          {format(leaving, "LLLL y")}
+          {format(leaving, "LLLL y", { locale })}
         </div>
       ) : null}
       <div
@@ -88,7 +92,7 @@ const MonthTitle = ({ month, dir }: MonthTitleProps) => {
           animated && (fromEnd ? enterClasses.fromEnd : enterClasses.fromStart),
         )}
       >
-        {format(current, "LLLL y")}
+        {format(current, "LLLL y", { locale })}
       </div>
     </>
   );
@@ -97,6 +101,7 @@ const MonthTitle = ({ month, dir }: MonthTitleProps) => {
 type CalendarHeaderProps = {
   dir: "ltr" | "rtl";
   month: Date;
+  locale: DayPickerLocale;
   weekStartsOn: WeekStart;
   canScrollPrev: boolean;
   canScrollNext: boolean;
@@ -107,6 +112,7 @@ type CalendarHeaderProps = {
 export const CalendarHeader = ({
   dir,
   month,
+  locale,
   weekStartsOn,
   canScrollPrev,
   canScrollNext,
@@ -115,10 +121,11 @@ export const CalendarHeader = ({
 }: CalendarHeaderProps) => {
   return (
     <div className="relative">
-      <MonthTitle month={month} dir={dir} />
+      <MonthTitle month={month} dir={dir} locale={locale} />
       <DayPicker
         dir={dir}
         month={month}
+        locale={locale}
         weekStartsOn={weekStartsOn}
         disableNavigation
         classNames={calendarClassNames}

@@ -4,6 +4,7 @@ import { Temporal } from "temporal-polyfill";
 import { useAlert, useTimedLoader } from "@/host/hooks";
 import { useCycles } from "@/sdk/cycles/hooks";
 import type { Period } from "@/sdk/cycles/types";
+import { useTranslation } from "@/translations/i18n";
 import { toLocalDate } from "@/utils/dates";
 
 import {
@@ -25,6 +26,7 @@ type PaintMode = "add" | "remove";
 export const useCalendarEdit = () => {
   const [cycles, updateCycles] = useCycles();
   const alert = useAlert();
+  const { t } = useTranslation();
   const [draft, setDraft] = useState<Period[] | null>(null);
   // The drafts before each change, the last one is what undo goes back to
   const [history, setHistory] = useState<Period[][]>([]);
@@ -63,8 +65,8 @@ export const useCalendarEdit = () => {
     }
     alert.show({
       type: "warning",
-      title: "Can't mark this day",
-      message: "Future days can be marked only in a row from today.",
+      title: t("apps.calendar.cantMark"),
+      message: t("apps.calendar.futureDays"),
     });
   };
 
@@ -140,7 +142,7 @@ export const useCalendarEdit = () => {
     setSaving(true);
     // NOTE: The update may keep the thread busy for a moment, so it starts
     // after the message is on the screen
-    await showSaving("Saving");
+    await showSaving(t("apps.calendar.saving"));
     const res = await updateCycles(() => {
       return next;
     });
@@ -148,7 +150,7 @@ export const useCalendarEdit = () => {
     if (!res.ok) {
       alert.show({
         type: "error",
-        title: "Can't save",
+        title: t("apps.calendar.cantSave"),
         message: res.error.message,
       });
     }

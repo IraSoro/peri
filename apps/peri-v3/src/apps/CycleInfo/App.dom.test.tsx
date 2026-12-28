@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Temporal } from "temporal-polyfill";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { AppContext } from "@/sdk/shared/AppContext";
 import { service as cycles } from "@/services/cycles/service";
+import { startTranslations } from "@/translations/i18n";
 
 import { CycleInfoApp } from "./App";
 
@@ -32,6 +33,8 @@ async function log(...daysAgo: number[]) {
     });
   });
 }
+
+beforeAll(startTranslations);
 
 afterEach(async () => {
   cleanup();

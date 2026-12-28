@@ -13,6 +13,7 @@ import {
 import type { PageItem } from "@/host/shell/HostAppLayout";
 import { PageLayout } from "@/host/shell/PageLayout";
 import { AppSlot } from "@/host/slots/AppSlot";
+import { useTranslation } from "@/translations/i18n";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
 
@@ -21,6 +22,7 @@ const SETUP_ID = "setup";
 const INITIALIZATION_ID = "initialization";
 
 const WelcomePage = () => {
+  const { t } = useTranslation();
   const activePageId = useActivePageId();
   useHideHeaderMenuButton(activePageId === WELCOME_ID);
   // NOTE: The block also hides the swipe hint until the animation ends
@@ -32,14 +34,14 @@ const WelcomePage = () => {
 
   return (
     <PageLayout justify="center">
-      <div className="justify-center">
+      <div className="flex flex-col items-center">
         <Typography
           size={9}
           weight="bold"
           color="gradient"
           className="text-center whitespace-pre-line"
         >
-          Welcome to
+          {t("welcome.title")}
         </Typography>
         <Logo
           variant="lockup"
@@ -53,6 +55,7 @@ const WelcomePage = () => {
 };
 
 const SetupPage = () => {
+  const { t } = useTranslation();
   const activePageId = useActivePageId();
   useHideHeaderMenuButton(activePageId === SETUP_ID);
   const isConfigured = useAppConfigured();
@@ -67,7 +70,7 @@ const SetupPage = () => {
         color="secondary"
         className="text-center whitespace-pre-line"
       >
-        {"Let's mark the day of your\nlast period:"}
+        {t("welcome.lastPeriod")}
       </Typography>
       <AppSlot id={calendarAppManifest.id} />
     </PageLayout>
@@ -76,12 +79,13 @@ const SetupPage = () => {
 
 // The messages of the initialization, one after another
 const INITIALIZATION_STEPS = [
-  { message: "Initialization...", ms: 1000 },
-  { message: "Performing calculations...", ms: 1000 },
-  { message: "Done", ms: 500 },
-];
+  { message: "welcome.initializing", ms: 1000 },
+  { message: "welcome.calculating", ms: 1000 },
+  { message: "welcome.done", ms: 500 },
+] as const;
 
 const InitializationPage = () => {
+  const { t } = useTranslation();
   const activePageId = useActivePageId();
   const active = activePageId === INITIALIZATION_ID;
   const [, setInitialized] = useAppInitialized();
@@ -100,7 +104,7 @@ const InitializationPage = () => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const showSteps = async () => {
       for (const { message, ms } of INITIALIZATION_STEPS) {
-        await loader.show(message);
+        await loader.show(t(message));
         if (cancelled) {
           return;
         }
@@ -116,7 +120,7 @@ const InitializationPage = () => {
       clearTimeout(timeout);
       loader.hide();
     };
-  }, [active, setInitialized, loader]);
+  }, [active, setInitialized, loader, t]);
 
   return (
     <PageLayout justify="center">

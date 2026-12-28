@@ -9,6 +9,7 @@ import {
   useExpectedPeriodStart,
 } from "@/sdk/predictions/hooks";
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 
 import { PeriodCountdown } from "./components/PeriodCountdown";
 import { PeriodInfo } from "./components/PeriodInfo";
@@ -16,13 +17,12 @@ import { periodStatus } from "./domain/status";
 import { manifest } from "./manifest";
 
 export const PeriodStatusApp = () => {
+  const { t } = useTranslation();
   const [cycles] = useCycles();
   const current = cycles.at(-1);
   const phase = useCurrentPhase();
   if (!current || !phase) {
-    throw new NoDataError(
-      "The countdown and predictions start after your first logged period.",
-    );
+    throw new NoDataError(t("apps.periodStatus.noData"));
   }
   return <PeriodStatus current={current} phase={phase} />;
 };

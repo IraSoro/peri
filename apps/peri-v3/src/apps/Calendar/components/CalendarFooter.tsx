@@ -1,6 +1,7 @@
 import { CircleQuestionMark, Settings2, Undo2 } from "lucide-react";
 import { useState } from "react";
 
+import { useTranslation } from "@/translations/i18n";
 import { Button } from "@/ui/Button";
 import {
   Dialog,
@@ -13,72 +14,60 @@ import { Typography } from "@/ui/Typography";
 import { useHeightTransition } from "@/ui/useHeightTransition";
 import { cn } from "@/utils/cn";
 
+import { manifest } from "../manifest";
 import { useSettings, WEEK_STARTS } from "../settings";
 
-const VIEW_HELP = [
-  {
-    title: "Start editing",
-    text: "Tap a day. The calendar switches to edit mode and the day you tapped is marked or cleared.",
-  },
-  {
-    title: "Mark or clear many days",
-    text: "Press and hold a day, then move your finger over the days. If the first day was empty they are marked, if it was marked they are cleared.",
-  },
-  {
-    title: "Log period start",
-    text: "When your period is expected, a button logs it from today for as many days as the prediction has.",
-  },
-  {
-    title: "Colors",
-    text: "A filled circle is a logged period day, a hollow one is a predicted day. Blue is ovulation.",
-  },
-];
+const HelpItem = ({ title, text }: { title: string; text: string }) => {
+  return (
+    <div className="flex flex-col gap-1">
+      <Typography size={3} weight="bold">
+        {title}
+      </Typography>
+      <Typography size={2} color="secondary">
+        {text}
+      </Typography>
+    </div>
+  );
+};
 
-const EDIT_HELP = [
-  {
-    title: "Mark or clear one day",
-    text: "Tap a day to mark it as a period day, tap a marked day to take it off. A period that is cut in the middle becomes two periods.",
-  },
-  {
-    title: "Mark or clear many days",
-    text: "Press and hold a day, then move your finger over the days. If the first day was empty they are marked, if it was marked they are cleared. Days you skip by moving fast are included.",
-  },
-  {
-    title: "Undo",
-    text: "The undo button takes back the last change. It shows up once there is something to undo.",
-  },
-  {
-    title: "Save or discard",
-    text: "Once something is changed, Save keeps your changes and Discard throws them away. Until then every period day is shown as a hollow circle. Undo of every change leaves edit mode.",
-  },
-];
-
-const CalendarHelp = ({ editing }: { editing: boolean }) => {
-  const help = editing ? EDIT_HELP : VIEW_HELP;
+const CalendarHelp = () => {
+  const { t } = useTranslation();
   return (
     <Dialog>
       <DialogTrigger
         render={
-          <IconButton size="md" color="secondary" aria-label="Help">
+          <IconButton
+            size="md"
+            color="secondary"
+            aria-label={t("apps.calendar.help")}
+          >
             <CircleQuestionMark />
           </IconButton>
         }
       />
       <DialogContent>
-        <DialogHeader title={editing ? "Editing periods" : "Calendar"} />
+        <DialogHeader title={manifest.name} />
         <div className="flex flex-col gap-4 overflow-y-auto p-4 md:gap-6 md:p-6">
-          {help.map((item) => {
-            return (
-              <div key={item.title} className="flex flex-col gap-1">
-                <Typography size={3} weight="bold">
-                  {item.title}
-                </Typography>
-                <Typography size={2} color="secondary">
-                  {item.text}
-                </Typography>
-              </div>
-            );
-          })}
+          <HelpItem
+            title={t("apps.calendar.helpItems.day.title")}
+            text={t("apps.calendar.helpItems.day.text")}
+          />
+          <HelpItem
+            title={t("apps.calendar.helpItems.many.title")}
+            text={t("apps.calendar.helpItems.many.text")}
+          />
+          <HelpItem
+            title={t("apps.calendar.helpItems.changes.title")}
+            text={t("apps.calendar.helpItems.changes.text")}
+          />
+          <HelpItem
+            title={t("apps.calendar.helpItems.log.title")}
+            text={t("apps.calendar.helpItems.log.text")}
+          />
+          <HelpItem
+            title={t("apps.calendar.helpItems.colors.title")}
+            text={t("apps.calendar.helpItems.colors.text")}
+          />
         </div>
       </DialogContent>
     </Dialog>
@@ -87,20 +76,25 @@ const CalendarHelp = ({ editing }: { editing: boolean }) => {
 
 const CalendarSettings = () => {
   const [settings, updateSettings] = useSettings();
+  const { t } = useTranslation();
   return (
     <Dialog>
       <DialogTrigger
         render={
-          <IconButton size="md" color="secondary" aria-label="Settings">
+          <IconButton
+            size="md"
+            color="secondary"
+            aria-label={t("apps.calendar.settings")}
+          >
             <Settings2 />
           </IconButton>
         }
       />
       <DialogContent>
-        <DialogHeader title="Settings" />
+        <DialogHeader title={t("apps.calendar.settings")} />
         <div className="flex flex-col gap-3 p-4 md:gap-4 md:p-6">
           <Typography size={3} color="secondary">
-            The week starts on
+            {t("apps.calendar.weekStartsOn")}
           </Typography>
           <div className="flex flex-wrap gap-2 md:gap-4">
             {WEEK_STARTS.map((start) => {
@@ -118,7 +112,7 @@ const CalendarSettings = () => {
                     updateSettings({ weekStartsOn: start.value });
                   }}
                 >
-                  {start.label}
+                  {t(start.label)}
                 </Button>
               );
             })}
@@ -150,6 +144,7 @@ export const CalendarFooter = ({
   canMarkToday,
   todayShown,
 }: CalendarFooterProps) => {
+  const { t } = useTranslation();
   const showUndo = editing && canUndo;
   const showButtons = canMarkToday || !todayShown;
   const { ref } = useHeightTransition(showButtons, { collapsedHeight: 0 });
@@ -173,7 +168,7 @@ export const CalendarFooter = ({
           showButtons ? "opacity-100" : "opacity-0",
         )}
       >
-        <div className="flex gap-2 pb-3 md:gap-4 md:pb-4">
+        <div className="flex flex-wrap gap-2 pb-3 md:gap-4 md:pb-4">
           {shownChips.canMarkToday ? (
             <Button
               size="sm"
@@ -181,12 +176,12 @@ export const CalendarFooter = ({
               color="menstrual"
               onClick={onMarkToday}
             >
-              Log period start
+              {t("apps.calendar.logPeriodStart")}
             </Button>
           ) : null}
           {shownChips.todayShown ? null : (
             <Button size="sm" variant="outlined" onClick={onToday}>
-              Today
+              {t("apps.calendar.today")}
             </Button>
           )}
         </div>
@@ -197,13 +192,13 @@ export const CalendarFooter = ({
             <IconButton
               size="md"
               color="secondary"
-              aria-label="Undo"
+              aria-label={t("apps.calendar.undo")}
               onClick={onUndo}
             >
               <Undo2 />
             </IconButton>
           ) : null}
-          <CalendarHelp editing={editing} />
+          <CalendarHelp />
           <CalendarSettings />
         </div>
       </div>

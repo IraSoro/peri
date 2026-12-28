@@ -8,6 +8,7 @@ import { usePagerContext } from "@/host/shell/Pager";
 import type { HostData, PageConfig, Settings } from "@/host/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as store } from "@/services/store/service";
+import { toLanguageCode } from "@/translations/i18n";
 
 /** The data of the host and the function that changes a part of it */
 const useHostData = (): [
@@ -70,7 +71,10 @@ export const useSettings = (): [
     [save],
   );
 
-  return [{ language: "en", ...data.settings }, setSettings];
+  const language =
+    data.settings?.language ?? toLanguageCode(navigator.language);
+
+  return [{ ...data.settings, language }, setSettings];
 };
 
 /**

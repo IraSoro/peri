@@ -2,12 +2,13 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { AlertProvider, useAlertsContext } from "@/host/shell/Alerts";
 import { FooterProvider } from "@/host/shell/Footer";
 import { AppContext } from "@/sdk/shared/AppContext";
 import { service as cycles } from "@/services/cycles/service";
+import { startTranslations } from "@/translations/i18n";
 import { localDateToTimestamp, toLocalDate } from "@/utils/dates";
 
 import { isMarked } from "../domain/periods";
@@ -33,6 +34,8 @@ const date = (iso: string) => {
 const day = (iso: string) => {
   return Temporal.PlainDate.from(iso);
 };
+
+beforeAll(startTranslations);
 
 afterEach(async () => {
   cleanup();

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 
+import { useTranslation } from "@/translations/i18n";
 import { Typography } from "@/ui/Typography";
 import { useHeightTransition } from "@/ui/useHeightTransition";
 
@@ -9,6 +10,7 @@ type ExpandableTextProps = {
 };
 
 export const ExpandableText = ({ text, maxLength }: ExpandableTextProps) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const { ref: wrapperRef, captureHeight } = useHeightTransition(isExpanded);
 
@@ -71,7 +73,7 @@ export const ExpandableText = ({ text, maxLength }: ExpandableTextProps) => {
             onClick={toggleExpanded}
             className="inline-block self-start"
           >
-            Show more
+            {t("apps.phaseInfo.showMore")}
           </Typography>
         )}
         {isExpanded && isTruncated && (
@@ -81,7 +83,7 @@ export const ExpandableText = ({ text, maxLength }: ExpandableTextProps) => {
             onClick={toggleExpanded}
             className="inline-block self-start"
           >
-            Show less
+            {t("apps.phaseInfo.showLess")}
           </Typography>
         )}
       </div>

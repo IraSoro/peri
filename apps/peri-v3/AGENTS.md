@@ -38,6 +38,7 @@ sdk/                 the public API for apps: hooks and define functions
   apps/ algorithms/ cycles/ predictions/ shared/
 apps/                the built-in apps
 algorithms/          the built-in algorithms
+translations/        the texts of the app in every language, and the i18next setup
 services/            low-level services and the store, trusting, no permissions
   <name>/           `impl.ts`: what the service does, importing it starts nothing. `service.ts`: the shared instance the app imports
 ui/                  shared UI parts (buttons, dialog, accordion, ...)
@@ -49,7 +50,8 @@ assets/              images
 Imports point one way. ESLint checks this (`no-restricted-imports` in
 `eslint.config.js`), so do not work around it:
 
-- `utils` and `ui` import nothing from `host`, `sdk`, `services`, `apps` or `algorithms`.
+- `utils` and `ui` import nothing from `host`, `sdk`, `services`, `apps`,
+  `algorithms` or `translations`.
 - `sdk` imports only `services` and `utils`.
 - `apps` and `algorithms` import `sdk`, `ui`, `utils` and the host hooks
   (`@/host/hooks`). Never `services`, the host shell or the host pages, or another app.
@@ -66,6 +68,15 @@ that only run (css), packages, `@repo/*` packages, our code (`@/`), parent
 folders (`../`), the current folder (`./`). Run `pnpm exec eslint --fix src`.
 No barrel or `index` files.
 
+## Texts
+
+- Screens take their texts from `useTranslation()` of `@/translations/i18n`.
+  `ui` parts get them as props. Only `translations` imports `i18next`.
+- Every language has every key, `tsc` checks it against English. There is no
+  fallback for a missing text.
+- Error messages stay in English. So does the error screen of the start: the
+  saved language may be unknown.
+
 ## Apps
 
 ```plain
@@ -75,7 +86,6 @@ apps/<Name>/
   components/      the parts of the screen
   domain/          rules and calculations, plain functions without React
   hooks/           hooks of the app, only when there are several
-  content.ts       texts, only when the app has many
   settings.ts      the app's own settings on top of useAppData
 ```
 

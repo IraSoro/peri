@@ -7,15 +7,23 @@ import tseslint from "typescript-eslint";
 import pluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { globalIgnores } from "eslint/config";
 
+const toRestriction = (patterns, message) => {
+  return patterns.map((group) => ({ group: [group], message }));
+};
+
+// Only translations knows which library translates, the rest imports from it
+const i18nLibraries = toRestriction(
+  ["i18next", "react-i18next"],
+  "import from @/translations/i18n",
+);
+
 // Which folder may import which. Each folder is a unit that can move to its own
 // package later, so the imports must point one way: utils and ui know nothing
 // about the rest, the sdk knows only the services, apps and algorithms use the
-// sdk
-const noImports = (patterns, message) => {
-  return [
-    "error",
-    { patterns: patterns.map((group) => ({ group: [group], message })) },
-  ];
+// sdk. A block replaces this rule of an earlier one, so each block lists all it
+// forbids
+const noImports = (...restrictions) => {
+  return ["error", { patterns: restrictions.flat() }];
 };
 
 export default tseslint.config([
@@ -70,17 +78,26 @@ export default tseslint.config([
     },
   },
   {
+    files: ["src/**"],
+    ignores: ["src/translations/**"],
+    rules: { "no-restricted-imports": noImports(i18nLibraries) },
+  },
+  {
     files: ["src/utils/**", "src/ui/**"],
     rules: {
       "no-restricted-imports": noImports(
-        [
-          "@/host/**",
-          "@/sdk/**",
-          "@/services/**",
-          "@/apps/**",
-          "@/algorithms/**",
-        ],
-        "utils and ui must stay free of the platform, the sdk and the apps",
+        toRestriction(
+          [
+            "@/host/**",
+            "@/sdk/**",
+            "@/services/**",
+            "@/apps/**",
+            "@/algorithms/**",
+            "@/translations/**",
+          ],
+          "utils and ui must stay free of the platform, the sdk and the apps",
+        ),
+        i18nLibraries,
       ),
     },
   },
@@ -89,8 +106,17 @@ export default tseslint.config([
     ignores: ["src/sdk/**/*.test.*"],
     rules: {
       "no-restricted-imports": noImports(
-        ["@/host/**", "@/ui/**", "@/apps/**", "@/algorithms/**"],
-        "the sdk may use only the services and utils",
+        toRestriction(
+          [
+            "@/host/**",
+            "@/ui/**",
+            "@/apps/**",
+            "@/algorithms/**",
+            "@/translations/**",
+          ],
+          "the sdk may use only the services and utils",
+        ),
+        i18nLibraries,
       ),
     },
   },
@@ -99,15 +125,18 @@ export default tseslint.config([
     ignores: ["**/*.test.*"],
     rules: {
       "no-restricted-imports": noImports(
-        [
-          "@/services/**",
-          "@/host/shell/**",
-          "@/host/pages/**",
-          "@/host/AppSlot",
-          "@/apps/**",
-          "@/algorithms/**",
-        ],
-        "apps and algorithms use the sdk, ui and utils, and the hooks of the host. Code shared between apps is copied",
+        toRestriction(
+          [
+            "@/services/**",
+            "@/host/shell/**",
+            "@/host/pages/**",
+            "@/host/AppSlot",
+            "@/apps/**",
+            "@/algorithms/**",
+          ],
+          "apps and algorithms use the sdk, ui and utils, and the hooks of the host. Code shared between apps is copied",
+        ),
+        i18nLibraries,
       ),
     },
   },

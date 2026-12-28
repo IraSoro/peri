@@ -15,6 +15,11 @@ import { type Dev, useDev } from "@/host/dev/hooks";
 import { useAlert, useSettings } from "@/host/hooks";
 import { service as store } from "@/services/store/service";
 import {
+  type LanguageCode,
+  LANGUAGES,
+  useTranslation,
+} from "@/translations/i18n";
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -33,38 +38,46 @@ import { GithubIcon } from "@/ui/icons/BrandIcons";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
 import { downloadJson } from "@/utils/download";
-const LANGUAGES = [
-  { value: "en", label: "English" },
-  { value: "ru", label: "Русский" },
-];
+
+const LanguageName = ({ code }: { code: LanguageCode }) => {
+  const { label, aiGenerated } = LANGUAGES[code];
+  return (
+    <span className="flex items-center gap-2">
+      {label}
+      {aiGenerated && (
+        <span className="text-base-secondary border-base-disabled rounded border px-1 text-[0.625rem]">
+          AI
+        </span>
+      )}
+    </span>
+  );
+};
 
 const LanguageSettings = ({ onChoose }: { onChoose: () => void }) => {
   const [settings, set] = useSettings();
-  const current = LANGUAGES.find((language) => {
-    return language.value === settings.language;
-  });
+  const { t } = useTranslation();
 
   return (
     <AccordionItem value="language">
       <AccordionTrigger>
         <Globe className="size-5" />
-        <span className="me-auto">Language</span>
-        {current?.label}
+        <span className="me-auto">{t("settings.language")}</span>
+        <LanguageName code={settings.language} />
       </AccordionTrigger>
       <AccordionContent>
-        {LANGUAGES.map((language) => {
-          const chosen = language === current;
+        {(Object.keys(LANGUAGES) as LanguageCode[]).map((code) => {
+          const chosen = code === settings.language;
           return (
             <AccordionRow
-              key={language.value}
+              key={code}
               className="justify-between"
               aria-pressed={chosen}
               onClick={() => {
-                set({ language: language.value });
+                set({ language: code });
                 onChoose();
               }}
             >
-              {language.label}
+              <LanguageName code={code} />
               {chosen && <Check className="size-4" />}
             </AccordionRow>
           );
@@ -102,16 +115,17 @@ const importData = async (file: File): Promise<string | undefined> => {
 const DataSettings = () => {
   const input = useRef<HTMLInputElement>(null);
   const alert = useAlert();
+  const { t } = useTranslation();
 
   const importFile = async (file: File) => {
     const error = await importData(file);
     alert.show(
       error
-        ? { type: "error", title: "Import failed", message: error }
+        ? { type: "error", title: t("settings.importFailed"), message: error }
         : {
             type: "success",
-            title: "Import",
-            message: "Your data is imported.",
+            title: t("settings.import"),
+            message: t("settings.imported"),
           },
     );
   };
@@ -120,12 +134,12 @@ const DataSettings = () => {
     <AccordionItem value="data">
       <AccordionTrigger>
         <Database className="size-5" />
-        <span className="me-auto">Your data</span>
+        <span className="me-auto">{t("settings.data")}</span>
       </AccordionTrigger>
       <AccordionContent>
         <AccordionRow onClick={exportData}>
           <CloudDownload className="size-5" />
-          Export
+          {t("settings.export")}
         </AccordionRow>
         <AccordionRow
           onClick={() => {
@@ -133,7 +147,7 @@ const DataSettings = () => {
           }}
         >
           <CloudUpload className="size-5" />
-          Import
+          {t("settings.import")}
         </AccordionRow>
         <input
           ref={input}
@@ -214,6 +228,7 @@ const SettingsGroups = () => {
 const About = () => {
   const app = import.meta.env.VITE_APP_NAME;
   const version = import.meta.env.VITE_APP_VERSION;
+  const { t } = useTranslation();
   const githubUrl = "https://github.com/IraSoro/peri";
 
   return (
@@ -228,7 +243,7 @@ const About = () => {
           }
         >
           <GithubIcon className="size-4 fill-current" />
-          Star us
+          {t("settings.starUs")}
           <Star className="size-4" />
         </Button>
         <Button
@@ -243,7 +258,7 @@ const About = () => {
             />
           }
         >
-          {"What's new?"}
+          {t("settings.whatsNew")}
         </Button>
       </div>
       <div className="flex items-center">
@@ -257,17 +272,19 @@ const About = () => {
 };
 
 export const Settings = () => {
+  const { t } = useTranslation();
+
   return (
     <Dialog>
       <DialogTrigger
         render={
-          <IconButton size="sm" aria-label="Settings">
+          <IconButton size="sm" aria-label={t("settings.title")}>
             <Menu />
           </IconButton>
         }
       />
       <DialogContent>
-        <DialogHeader title="Settings" />
+        <DialogHeader title={t("settings.title")} />
         <div className="flex flex-col gap-8 overflow-y-auto p-4 md:p-6">
           <SettingsGroups />
           <About />

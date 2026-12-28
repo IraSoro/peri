@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Clock } from "lucide-react";
 
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 import { Typography } from "@/ui/Typography";
 
 // Plain text with an icon, so it does not look like a button
@@ -47,22 +48,30 @@ export const PhaseBadge = ({
   daysLeftInPhase: number | undefined;
   daysUntilNextPhase: number | undefined;
 }) => {
+  const { t } = useTranslation();
   const days = (count: number) => {
-    return `${count} ${count === 1 ? "day" : "days"}`;
+    return t("common.days", { count });
   };
   if (delay !== undefined) {
     if (current) {
-      return <Badge text={`delay ${days(delay)}`} color="luteal" />;
+      return (
+        <Badge
+          text={t("apps.phaseInfo.delay", { days: days(delay) })}
+          color="luteal"
+        />
+      );
     }
     return (
       <>
         <Badge
           text={
             daysUntilNextPhase === undefined
-              ? "will be estimated"
+              ? t("apps.phaseInfo.willBeEstimated")
               : daysUntilNextPhase === 0
-                ? "any time soon"
-                : `in ${days(daysUntilNextPhase)}`
+                ? t("apps.phaseInfo.anyTime")
+                : t("apps.phaseInfo.inDays", {
+                    days: days(daysUntilNextPhase),
+                  })
           }
           color={phase}
         />
@@ -75,8 +84,8 @@ export const PhaseBadge = ({
       <Badge
         text={
           daysLeftInPhase === 0
-            ? "ends any time soon"
-            : `${days(daysLeftInPhase)} left`
+            ? t("apps.phaseInfo.endsAnyTime")
+            : t("apps.phaseInfo.daysLeft", { days: days(daysLeftInPhase) })
         }
         color={phase}
       />
@@ -87,8 +96,10 @@ export const PhaseBadge = ({
       <Badge
         text={
           daysUntilNextPhase === 0
-            ? "any time soon"
-            : `in ${days(daysUntilNextPhase)}`
+            ? t("apps.phaseInfo.anyTime")
+            : t("apps.phaseInfo.inDays", {
+                days: days(daysUntilNextPhase),
+              })
         }
         color={phase}
       />

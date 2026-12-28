@@ -7,6 +7,7 @@ import { manifest as cycleInfoAppManifest } from "@/apps/CycleInfo/manifest";
 import { manifest as periodStatusAppManifest } from "@/apps/PeriodStatus/manifest";
 import { manifest as phaseInfoAppManifest } from "@/apps/PhaseInfo/manifest";
 import type { HostData, PageConfig } from "@/host/types";
+import { toLanguageCode } from "@/translations/i18n";
 
 const ALGORITHMS = [medianMenstruationManifest, medianOvulationManifest];
 
@@ -35,6 +36,13 @@ export const initHostData = (data: unknown): unknown => {
   }
 
   const hostData: HostData = config.host.data;
+
+  const settings = hostData.settings;
+  // A file can hold any language, the app keeps only the ones it has
+  if (settings?.language !== undefined) {
+    settings.language = toLanguageCode(String(settings.language));
+  }
+
   return {
     ...config,
     host: {

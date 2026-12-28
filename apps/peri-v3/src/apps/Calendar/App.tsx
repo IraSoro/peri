@@ -1,8 +1,12 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Check, X } from "lucide-react";
 
-import { useAppInitialized } from "@/host/hooks";
+import {
+  useAppInitialized,
+  useSettings as useHostSettings,
+} from "@/host/hooks";
 import { defineInternalApp } from "@/sdk/apps/api";
+import { LANGUAGES, useTranslation } from "@/translations/i18n";
 import { Button } from "@/ui/Button";
 import { LazyMount } from "@/ui/LazyMount";
 import { useHeightTransition } from "@/ui/useHeightTransition";
@@ -23,6 +27,9 @@ import { useSettings } from "./settings";
 export const CalendarApp = () => {
   const direction = useDirection();
   const [settings] = useSettings();
+  const { t } = useTranslation();
+  const [{ language }] = useHostSettings();
+  const { dateLocale } = LANGUAGES[language];
   const editor = useCalendarEdit();
   const modifiers = useCalendarModifiers(editor.periods, editor.editing);
   const carousel = useMonthCarousel(direction === "rtl" ? "rtl" : "ltr");
@@ -52,6 +59,7 @@ export const CalendarApp = () => {
         <CalendarHeader
           dir={direction}
           month={carousel.months[carousel.activeIndex]}
+          locale={dateLocale}
           weekStartsOn={settings.weekStartsOn}
           canScrollPrev={carousel.canScrollPrev}
           canScrollNext={carousel.canScrollNext}
@@ -74,6 +82,7 @@ export const CalendarApp = () => {
                     <LazyMount isActive={distance === 0}>
                       <CalendarSlide
                         month={month}
+                        locale={dateLocale}
                         modifiers={modifiers}
                         weekStartsOn={settings.weekStartsOn}
                         onDayClick={editor.tap}
@@ -109,7 +118,7 @@ export const CalendarApp = () => {
         <div className="flex justify-end gap-2 ps-3 pe-3 pt-2 md:ps-5 md:pe-5 md:pt-4">
           <Button size="sm" onClick={editor.discard}>
             <X className="size-4 md:size-5" />
-            Discard
+            {t("apps.calendar.discard")}
           </Button>
           <Button
             size="sm"
@@ -119,7 +128,7 @@ export const CalendarApp = () => {
             }}
           >
             <Check className="size-4 md:size-5" />
-            Save
+            {t("apps.calendar.save")}
           </Button>
         </div>
       </div>

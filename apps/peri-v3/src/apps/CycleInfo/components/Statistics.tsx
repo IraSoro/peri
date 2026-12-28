@@ -2,6 +2,7 @@ import { ChartNoAxesCombined } from "lucide-react";
 
 import type { Cycle } from "@/sdk/cycles/types";
 import { useCyclePhases } from "@/sdk/predictions/hooks";
+import { useTranslation } from "@/translations/i18n";
 import { Button } from "@/ui/Button";
 import {
   Collapsible,
@@ -22,6 +23,7 @@ import { formatDate } from "./formatDate";
 import { Legend } from "./Legend";
 
 export const Statistics = ({ cycles }: { cycles: Cycle[] }) => {
+  const { t } = useTranslation();
   // NOTE: The current cycle is not a part of the statistics, so it needs a finished one
   const past = cycles
     .filter((cycle) => {
@@ -37,12 +39,12 @@ export const Statistics = ({ cycles }: { cycles: Cycle[] }) => {
         render={
           <Button size="sm" variant="outlined">
             <ChartNoAxesCombined />
-            Statistics
+            {t("apps.cycleInfo.statistics")}
           </Button>
         }
       />
       <DialogContent keepMounted>
-        <DialogHeader title="Statistics" />
+        <DialogHeader title={t("apps.cycleInfo.statistics")} />
         <div className="p-4 md:p-6">
           {/* Fits 4 collapsed cycles, more scroll. It reaches the dialog edge to keep the scrollbar there */}
           <ScrollArea className="-me-4 max-h-104 w-[calc(100%+1rem)] md:-me-6 md:max-h-132 md:w-[calc(100%+1.5rem)]">
@@ -59,6 +61,7 @@ export const Statistics = ({ cycles }: { cycles: Cycle[] }) => {
 };
 
 const PastCycle = ({ cycle }: { cycle: Cycle }) => {
+  const { t, i18n } = useTranslation();
   const phases = useCyclePhases(cycle);
   if (!cycle.end) {
     return null;
@@ -72,11 +75,11 @@ const PastCycle = ({ cycle }: { cycle: Cycle }) => {
       </CapsuleList>
       <Collapsible>
         <CollapsibleTrigger>
-          {formatDate(cycle.start)} - {formatDate(cycle.end)}
+          {`${formatDate(cycle.start, i18n.language)} - ${formatDate(cycle.end, i18n.language)}`}
         </CollapsibleTrigger>
         <CollapsibleContent>
           <Typography size={2} color="secondary">
-            Cycle lasted {cycle.length} days
+            {t("apps.cycleInfo.cycleLasted", { count: cycle.length ?? 0 })}
           </Typography>
           <Legend phases={phases} />
         </CollapsibleContent>

@@ -1,3 +1,4 @@
+import { useTranslation } from "@/translations/i18n";
 import {
   Accordion,
   AccordionContent,
@@ -18,10 +19,13 @@ const Symptom = ({ text }: SymptomProps) => {
 };
 
 export const SymptomsAccordion = ({ symptoms }: { symptoms: string[] }) => {
+  const { t } = useTranslation();
   return (
     <Accordion>
       <AccordionItem value="symptoms">
-        <AccordionTrigger>Frequent symptoms</AccordionTrigger>
+        <AccordionTrigger>
+          {t("apps.phaseInfo.frequentSymptoms")}
+        </AccordionTrigger>
         <AccordionContent>
           {symptoms.map((symptom) => {
             return <Symptom key={symptom} text={symptom} />;

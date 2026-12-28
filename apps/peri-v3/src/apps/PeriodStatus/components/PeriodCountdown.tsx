@@ -1,4 +1,5 @@
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 import { Typography } from "@/ui/Typography";
 
 export const PeriodCountdown = ({
@@ -11,39 +12,53 @@ export const PeriodCountdown = ({
   /** Negative when the period is late */
   daysUntilPeriod: number | undefined;
 }) => {
+  const { t } = useTranslation();
   if (daysUntilPeriod !== undefined && daysUntilPeriod < 0) {
     return (
       <CountdownText
-        title="Delay"
-        value={formatDays(-daysUntilPeriod)}
+        title={t("apps.periodStatus.delay")}
+        value={t("common.days", { count: -daysUntilPeriod })}
         color="luteal"
       />
     );
   }
   if (phase === "menstrual") {
     return (
-      <CountdownText title="Period" value={`Day ${dayOfCycle}`} color={phase} />
+      <CountdownText
+        title={t("apps.periodStatus.period")}
+        value={t("apps.periodStatus.dayNumber", {
+          count: dayOfCycle,
+          ordinal: true,
+        })}
+        color={phase}
+      />
     );
   }
-  // The period is predicted for today and not logged yet
-  if (daysUntilPeriod === 0) {
-    return <CountdownText title="Period" value="Today" color={phase} />;
+  // The period is predicted for today or tomorrow and not logged yet
+  if (daysUntilPeriod === 0 || daysUntilPeriod === 1) {
+    return (
+      <CountdownText
+        title={t("apps.periodStatus.period")}
+        value={t(
+          daysUntilPeriod === 0
+            ? "apps.periodStatus.today"
+            : "apps.periodStatus.tomorrow",
+        )}
+        color={phase}
+      />
+    );
   }
   return (
     <CountdownText
-      title="Period in"
+      title={t("apps.periodStatus.periodIn")}
       value={
         daysUntilPeriod === undefined
-          ? "No prediction"
-          : formatDays(daysUntilPeriod)
+          ? t("apps.periodStatus.noPrediction")
+          : t("common.days", { count: daysUntilPeriod })
       }
       color={phase}
     />
   );
-};
-
-const formatDays = (count: number): string => {
-  return `${count} ${count === 1 ? "day" : "days"}`;
 };
 
 const CountdownText = ({

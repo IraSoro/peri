@@ -1,4 +1,4 @@
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type DayPickerLocale } from "react-day-picker";
 
 import type { useCalendarModifiers } from "../hooks/useCalendarModifiers";
 import type { WeekStart } from "../settings";
@@ -8,6 +8,7 @@ import { DayButton, DayHoldContext } from "./DayButton";
 
 type CalendarSlideProps = {
   month: Date;
+  locale: DayPickerLocale;
   modifiers: ReturnType<typeof useCalendarModifiers>;
   weekStartsOn: WeekStart;
   onDayClick: (date: Date) => void;
@@ -16,6 +17,7 @@ type CalendarSlideProps = {
 
 export const CalendarSlide = ({
   month,
+  locale,
   modifiers,
   weekStartsOn,
   onDayClick,
@@ -28,6 +30,7 @@ export const CalendarSlide = ({
         // text. Nothing is selected, the days are marked by modifiers
         mode="single"
         onDayClick={onDayClick}
+        locale={locale}
         weekStartsOn={weekStartsOn}
         showOutsideDays
         fixedWeeks

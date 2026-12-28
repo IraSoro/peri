@@ -31,7 +31,10 @@ const typographyVariants = cva("", {
       menstrual: "text-menstrual-primary",
       ovulation: "text-ovulation-primary",
       luteal: "text-luteal-primary",
-      gradient: "peri-gradient-linear bg-clip-text text-transparent",
+      // The gradient paints only inside the box, so letters that reach out of it,
+      // as in Persian, would be cut off. The margin keeps the layout the same
+      gradient:
+        "peri-gradient-linear bg-clip-text text-transparent py-[0.25em] -my-[0.25em]",
       action: "text-action-primary",
     },
   },

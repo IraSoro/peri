@@ -6,7 +6,7 @@ import {
   render as renderPlain,
 } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { AppManifest } from "@repo/config-schema/config-v2.schema";
 
@@ -15,6 +15,7 @@ import { NoDataError } from "@/sdk/apps/errors";
 import { useCycles } from "@/sdk/cycles/hooks";
 import { service as apps } from "@/services/apps/service";
 import { service as cycles } from "@/services/cycles/service";
+import { startTranslations } from "@/translations/i18n";
 
 import { AppSlot } from "./AppSlot";
 
@@ -69,6 +70,8 @@ afterEach(async () => {
     return [];
   });
 });
+
+beforeAll(startTranslations);
 
 describe("AppSlot", () => {
   it("shows a placeholder for an id with no code", () => {

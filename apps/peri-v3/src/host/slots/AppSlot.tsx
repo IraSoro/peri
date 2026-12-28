@@ -6,6 +6,7 @@ import { NoDataError, PermissionError } from "@/sdk/apps/errors";
 import { AppContext } from "@/sdk/shared/AppContext";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as apps } from "@/services/apps/service";
+import { useTranslation } from "@/translations/i18n";
 import { Button } from "@/ui/Button";
 import { Typography } from "@/ui/Typography";
 import { copyText } from "@/utils/clipboard";
@@ -111,11 +112,12 @@ const NoDataFallback = ({
   title: string;
   description: string;
 }) => {
+  const { t } = useTranslation();
   return (
     <FallbackCard title={title}>
       <div className="flex max-w-64 flex-col gap-1 md:max-w-80">
         <Typography size={2} weight="bold">
-          Nothing here yet
+          {t("slots.app.nothingHere")}
         </Typography>
         <Typography size={1} color="secondary">
           {description}
@@ -133,13 +135,14 @@ const ErrorFallback = ({
   details: string;
 }) => {
   const { showAlert } = useAlertsContext();
+  const { t } = useTranslation();
   const copy = () => {
     void copyText(details).then((ok) => {
       if (ok) {
         showAlert({
           type: "success",
-          title: "Copied",
-          message: "The details are in your clipboard.",
+          title: t("slots.app.copied"),
+          message: t("slots.app.copiedMessage"),
         });
       }
     });
@@ -148,14 +151,14 @@ const ErrorFallback = ({
     <FallbackCard title={title}>
       <div className="flex max-w-64 flex-col gap-1 md:max-w-80">
         <Typography size={2} weight="bold">
-          Something went wrong
+          {t("slots.app.somethingWrong")}
         </Typography>
         <Typography size={1} color="secondary">
-          This app couldn't load. Other apps are not affected.
+          {t("slots.app.couldNotLoad")}
         </Typography>
       </div>
       <Button size="sm" variant="contained" onClick={copy}>
-        Copy details
+        {t("slots.app.copyDetails")}
       </Button>
     </FallbackCard>
   );

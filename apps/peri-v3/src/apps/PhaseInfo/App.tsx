@@ -10,30 +10,30 @@ import {
   useExpectedPeriodStart,
 } from "@/sdk/predictions/hooks";
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 import { Carousel, CarouselContent, CarouselItem } from "@/ui/Carousel";
-import { ExpandableText } from "@/ui/ExpandableText";
 import { Typography } from "@/ui/Typography";
 
+import { ExpandableText } from "./components/ExpandableText";
 import { PhaseBadge } from "./components/PhaseBadge";
 import { SymptomsAccordion } from "./components/SymptomsAccordion";
-import { PHASES } from "./content";
 import { daysLate, daysLeftInPhase, daysUntilPhase } from "./domain/phases";
 import { manifest } from "./manifest";
 
 const ORDER: Phase[] = ["menstrual", "follicular", "ovulation", "luteal"];
 
 export const PhaseInfoApp = () => {
+  const { t } = useTranslation();
   const [cycles] = useCycles();
   const phase = useCurrentPhase();
   if (!phase) {
-    throw new NoDataError(
-      "The phase and its details appear after your first logged period.",
-    );
+    throw new NoDataError(t("apps.phaseInfo.noData"));
   }
   return <PhaseInfo cycles={cycles} phase={phase} />;
 };
 
 const PhaseInfo = ({ cycles, phase }: { cycles: Cycle[]; phase: Phase }) => {
+  const { t } = useTranslation();
   const next = useExpectedPeriodStart();
   const phases = useCyclePhases();
   const today = Temporal.Now.plainDateISO();
@@ -49,12 +49,11 @@ const PhaseInfo = ({ cycles, phase }: { cycles: Cycle[]; phase: Phase }) => {
       <Carousel opts={{ loop: true }}>
         <CarouselContent>
           {order.map((item) => {
-            const { name, about, symptoms } = PHASES[item];
             return (
               <CarouselItem key={item} className="flex flex-col gap-2 md:gap-4">
                 <div>
                   <Typography size={7} weight="bold">
-                    {name}
+                    {t(`apps.phaseInfo.phases.${item}.name`)}
                   </Typography>
                   <PhaseBadge
                     phase={item}
@@ -69,10 +68,17 @@ const PhaseInfo = ({ cycles, phase }: { cycles: Cycle[]; phase: Phase }) => {
                   />
                 </div>
                 <Typography size={4} weight="bold">
-                  About
+                  {t("apps.phaseInfo.about")}
                 </Typography>
-                <ExpandableText text={about} maxLength={230} />
-                <SymptomsAccordion symptoms={symptoms} />
+                <ExpandableText
+                  text={t(`apps.phaseInfo.phases.${item}.about`)}
+                  maxLength={230}
+                />
+                <SymptomsAccordion
+                  symptoms={t(`apps.phaseInfo.phases.${item}.symptoms`, {
+                    returnObjects: true,
+                  })}
+                />
               </CarouselItem>
             );
           })}

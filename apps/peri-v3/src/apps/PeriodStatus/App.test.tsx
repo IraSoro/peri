@@ -7,6 +7,7 @@ import { AppContext } from "@/sdk/shared/AppContext";
 import { service as algorithms } from "@/services/algorithms/service";
 import { service as cycles } from "@/services/cycles/service";
 import { service as store } from "@/services/store/service";
+import { startTranslations } from "@/translations/i18n";
 
 import { PeriodStatusApp } from "./App";
 
@@ -45,6 +46,7 @@ async function predict(dates: string[], ovulation: string[] = []) {
 }
 
 beforeAll(async () => {
+  await startTranslations();
   for (const [id, type] of [
     ["a", "menstruation"],
     ["b", "ovulation"],
@@ -102,7 +104,7 @@ describe("PeriodStatusApp countdown", () => {
 
     const out = html();
 
-    expect(out).toContain("Day 2");
+    expect(out).toContain("2nd day");
   });
 
   it("shows a high pregnancy chance on an ovulation day", async () => {

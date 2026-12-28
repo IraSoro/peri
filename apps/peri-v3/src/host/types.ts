@@ -1,10 +1,11 @@
+import type { LanguageCode } from "@/translations/i18n";
+
 export interface PageConfig {
   apps: string[];
 }
 
 export interface Settings {
-  /** A BCP 47 tag, for example `en` or `pt-BR` */
-  language: string;
+  language: LanguageCode;
 }
 
 /** What the host keeps in `host.data` of the config */

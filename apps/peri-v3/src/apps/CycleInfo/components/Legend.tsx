@@ -1,9 +1,11 @@
 import type { Phase } from "@/sdk/predictions/types";
+import { useTranslation } from "@/translations/i18n";
 import { Typography } from "@/ui/Typography";
 
 import { Capsule } from "./Capsules";
 
 export const Legend = ({ phases }: { phases: Phase[] }) => {
+  const { t } = useTranslation();
   return (
     <>
       {[...new Set(phases)].map((phase) => {
@@ -14,7 +16,7 @@ export const Legend = ({ phases }: { phases: Phase[] }) => {
           <LegendItem
             key={phase}
             color={phase}
-            text={`${count} ${count === 1 ? "day" : "days"} of ${phase}`}
+            text={t(`apps.cycleInfo.daysOf.${phase}`, { count })}
           />
         );
       })}
