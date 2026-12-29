@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="./public/assets/icon/favicon.ico" alt="Logo" width="80" height="80">
+    <img src="./apps/peri-v2/public/assets/icon/favicon.ico" alt="Logo" width="80" height="80">
   <h3 align="center">Peri</h3>
   <p align="center">
     The Period Tracker App
@@ -15,6 +15,12 @@
       <img src="https://img.shields.io/badge/Website-c0b6f2?&style=for-the-badge" alt="Website">
     </a>
   </h1>
+</p>
+
+<p align="center">
+  <a href="./apps/peri-v3/README.md">
+    <img src="./apps/peri-v3/info/banner.webp" alt="A new Peri v3 is coming. A new design. The same open and private Peri. Take a first look, open beta soon" width="900">
+  </a>
 </p>
 
 ### About the project
@@ -98,19 +104,19 @@ Our application supports the following languages:
 - Vietnamese (Tiếng Việt)
 - Marathi (मराठी)
 
-You can find the translations files in [this](https://github.com/IraSoro/peri/tree/master/src/utils/translations) folder.
+You can find the translations files in [this](./apps/peri-v2/src/utils/translations) folder.
 
 ### How to build
 
-You can find the full instruction about the project building in [BUILDING.md](https://github.com/IraSoro/peri/blob/master/BUILDING.md) file.
+You can find the full instruction about the project building in [BUILDING.md](./apps/peri-v2/BUILDING.md) file.
 
 ### Contribution
 
-We welcome contributions to translate our application into different languages. Also to edit existing translations. If you want help us, you can find complete instructions in [CONTRIBUTING.md](https://github.com/IraSoro/peri/blob/master/CONTRIBUTING.md) file or in [issues](https://github.com/IraSoro/peri/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22).
+We welcome contributions to translate our application into different languages. Also to edit existing translations. If you want help us, you can find complete instructions in [CONTRIBUTING.md](./apps/peri-v2/CONTRIBUTING.md) file or in [issues](https://github.com/IraSoro/peri/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22).
 
 ### Algorithms and calculations
 
-You can find a description of the logic and algorithms that are used in the application in [CALCULATION.md](https://github.com/IraSoro/peri/blob/master/info/CALCULATION.md).
+You can find a description of the logic and algorithms that are used in the application in [CALCULATION.md](./apps/peri-v2/info/CALCULATION.md).
 
 ### Thanks for noticing our project
 

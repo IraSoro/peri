@@ -1,0 +1,16 @@
+import type { ConfigV2 } from "@repo/config-schema/config-v2.schema";
+
+export type CoreErrorCode =
+  | "unknown_algorithm"
+  | "type_mismatch"
+  | "invalid_data"
+  | "algorithm_failed"
+  | "registration_failed";
+
+export type CoreOperationResult =
+  { ok: true } | { ok: false; error: { code: CoreErrorCode; message: string } };
+
+export type PredictionCorrector = (
+  predictions: ConfigV2["predictions"],
+  cycles: ConfigV2["cycles"],
+) => ConfigV2["predictions"];
