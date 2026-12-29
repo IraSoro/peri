@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "fmt:check": "prettier --check .",
     "fmt": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
