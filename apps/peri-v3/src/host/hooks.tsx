@@ -7,7 +7,8 @@ import { usePagerContext } from "@/host/shell/Pager";
 import type { HostData, PageConfig, Settings } from "@/host/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
 import { service as store } from "@/services/store/service";
-import { toLanguageCode } from "@/translations/i18n";
+import { toLanguageCode, useTranslation } from "@/translations/i18n";
+import { downloadJson } from "@/utils/download";
 
 /** The data of the host and the function that changes a part of it */
 const useHostData = (): [
@@ -184,3 +185,76 @@ export function useBlockPrevPage(blocked: boolean) {
     return () => setBlockPrev(false);
   }, [blocked, setBlockPrev]);
 }
+
+/**
+ * Replaces the config with the file. Returns why it cannot be imported, a bad
+ * file changes nothing
+ */
+const importData = async (file: File): Promise<string | undefined> => {
+  let data: unknown;
+  try {
+    data = JSON.parse(await file.text());
+  } catch (err) {
+    return `The file is not valid JSON. ${(err as Error).message}`;
+  }
+  const res = await store.replace(data);
+  if (!res.ok) {
+    console.error(`[import] failed: ${res.error.message}`);
+    // The alert is small, the console has every problem
+    const [first] = res.error.message.split("; ");
+    return `The file is not a Peri backup. ${first}`;
+  }
+};
+
+/**
+ * Import of the data from a file the user chooses, the result is shown in an
+ * alert. `input` must be rendered for `chooseFile` to work
+ */
+export const useImportData = () => {
+  const ref = useRef<HTMLInputElement>(null);
+  const alert = useAlert();
+  const { t } = useTranslation();
+
+  const importFile = async (file: File) => {
+    const error = await importData(file);
+    alert.show(
+      error
+        ? { type: "error", title: t("settings.importFailed"), message: error }
+        : {
+            type: "success",
+            title: t("settings.import"),
+            message: t("settings.imported"),
+          },
+    );
+  };
+
+  const input = (
+    <input
+      ref={ref}
+      type="file"
+      accept=".json,application/json"
+      className="hidden"
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        // Lets the same file be chosen again
+        event.target.value = "";
+        if (file) {
+          void importFile(file);
+        }
+      }}
+    />
+  );
+
+  const chooseFile = () => {
+    ref.current?.click();
+  };
+
+  return { input, chooseFile };
+};
+
+/** Downloads the config as a file with this name */
+export const useExportData = (fileName: string) => {
+  return () => {
+    downloadJson(fileName, JSON.stringify(store.get(), null, 2));
+  };
+};

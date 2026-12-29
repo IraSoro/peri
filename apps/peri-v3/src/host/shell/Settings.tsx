@@ -9,11 +9,10 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { type Dev, useDev } from "@/host/dev/hooks";
-import { useAlert, useSettings } from "@/host/hooks";
-import { service as store } from "@/services/store/service";
+import { useExportData, useImportData, useSettings } from "@/host/hooks";
 import {
   type LanguageCode,
   LANGUAGES,
@@ -37,7 +36,6 @@ import { IconButton } from "@/ui/IconButton";
 import { GithubIcon } from "@/ui/icons/BrandIcons";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
-import { downloadJson } from "@/utils/download";
 
 const LanguageName = ({ code }: { code: LanguageCode }) => {
   const { label, aiGenerated } = LANGUAGES[code];
@@ -87,48 +85,10 @@ const LanguageSettings = ({ onChoose }: { onChoose: () => void }) => {
   );
 };
 
-/** Downloads the config as a file */
-const exportData = () => {
-  downloadJson("peri.json", JSON.stringify(store.get(), null, 2));
-};
-
-/**
- * Replaces the config with the file. Returns why it cannot be imported, a bad
- * file changes nothing
- */
-const importData = async (file: File): Promise<string | undefined> => {
-  let data: unknown;
-  try {
-    data = JSON.parse(await file.text());
-  } catch (err) {
-    return `The file is not valid JSON. ${(err as Error).message}`;
-  }
-  const res = await store.replace(data);
-  if (!res.ok) {
-    console.error(`[settings] import failed: ${res.error.message}`);
-    // The alert is small, the console has every problem
-    const [first] = res.error.message.split("; ");
-    return `The file is not a Peri backup. ${first}`;
-  }
-};
-
 const DataSettings = () => {
-  const input = useRef<HTMLInputElement>(null);
-  const alert = useAlert();
+  const exportData = useExportData("peri.json");
+  const { input, chooseFile } = useImportData();
   const { t } = useTranslation();
-
-  const importFile = async (file: File) => {
-    const error = await importData(file);
-    alert.show(
-      error
-        ? { type: "error", title: t("settings.importFailed"), message: error }
-        : {
-            type: "success",
-            title: t("settings.import"),
-            message: t("settings.imported"),
-          },
-    );
-  };
 
   return (
     <AccordionItem value="data">
@@ -141,28 +101,11 @@ const DataSettings = () => {
           <CloudDownload className="size-5" />
           {t("settings.export")}
         </AccordionRow>
-        <AccordionRow
-          onClick={() => {
-            input.current?.click();
-          }}
-        >
+        <AccordionRow onClick={chooseFile}>
           <CloudUpload className="size-5" />
           {t("settings.import")}
         </AccordionRow>
-        <input
-          ref={input}
-          type="file"
-          accept=".json,application/json"
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            // Lets the same file be chosen again
-            event.target.value = "";
-            if (file) {
-              void importFile(file);
-            }
-          }}
-        />
+        {input}
       </AccordionContent>
     </AccordionItem>
   );
