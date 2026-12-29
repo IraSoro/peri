@@ -1,10 +1,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Check, X } from "lucide-react";
 
-import {
-  useAppInitialized,
-  useSettings as useHostSettings,
-} from "@/host/hooks";
+import { useSettings as useHostSettings } from "@/host/hooks";
 import { defineInternalApp } from "@/sdk/apps/api";
 import { LANGUAGES, useTranslation } from "@/translations/i18n";
 import { Button } from "@/ui/Button";
@@ -35,13 +32,9 @@ export const CalendarApp = () => {
   const carousel = useMonthCarousel(direction === "rtl" ? "rtl" : "ltr");
   const periodStart = usePeriodStart(editor.periods, editor.editing);
   const startStroke = useStroke();
-  const [initialized] = useAppInitialized();
-  // NOTE: The setup page centers the calendar, so on the first run the room of
-  // Save and Discard is kept, or the page would move when they show up
-  const { ref: actionsRef } = useHeightTransition(
-    editor.canUndo || !initialized,
-    { collapsedHeight: 0 },
-  );
+  const { ref: actionsRef } = useHeightTransition(editor.canUndo, {
+    collapsedHeight: 0,
+  });
 
   const onDayHold = (date: Date) => {
     const mode = editor.beginPaint(date);

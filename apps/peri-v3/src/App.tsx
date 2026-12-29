@@ -19,20 +19,20 @@ function App() {
 
   return (
     <LocalizationProvider>
-      <FadeTransition id={isInitialized ? "main" : "welcome"}>
-        <PagerProvider
-          key={isInitialized ? "main" : "welcome"}
-          pageIds={appPages.map((page) => page.id)}
-        >
-          <HeaderProvider>
-            <FooterProvider>
-              <AlertProvider>
+      <AlertProvider>
+        <FadeTransition id={isInitialized ? "main" : "welcome"}>
+          <PagerProvider
+            key={isInitialized ? "main" : "welcome"}
+            pageIds={appPages.map((page) => page.id)}
+          >
+            <HeaderProvider>
+              <FooterProvider>
                 <HostAppLayout pages={appPages} />
-              </AlertProvider>
-            </FooterProvider>
-          </HeaderProvider>
-        </PagerProvider>
-      </FadeTransition>
+              </FooterProvider>
+            </HeaderProvider>
+          </PagerProvider>
+        </FadeTransition>
+      </AlertProvider>
     </LocalizationProvider>
   );
 }

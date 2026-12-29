@@ -16,6 +16,8 @@ export const de: Texts = {
   welcome: {
     title: "Willkommen bei",
     lastPeriod: "Markiere den Tag deiner\nletzten Periode:",
+    usedBefore: "Peri schon genutzt?",
+    import: "Importieren",
     initializing: "Initialisierung...",
     calculating: "Berechnungen laufen...",
     done: "Fertig",

@@ -16,6 +16,8 @@ export const hi: Texts = {
   welcome: {
     title: "आपका स्वागत है",
     lastPeriod: "आइए आपके पिछले मासिक धर्म\nका दिन चिह्नित करें:",
+    usedBefore: "क्या आपने पहले Peri इस्तेमाल किया है?",
+    import: "इंपोर्ट करें",
     initializing: "शुरू हो रहा है...",
     calculating: "गणना हो रही है...",
     done: "हो गया",

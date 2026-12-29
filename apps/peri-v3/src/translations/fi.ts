@@ -16,6 +16,8 @@ export const fi: Texts = {
   welcome: {
     title: "Tervetuloa sovellukseen",
     lastPeriod: "Merkitään viimeisten\nkuukautistesi päivä:",
+    usedBefore: "Oletko käyttänyt Periä ennen?",
+    import: "Tuo tiedot",
     initializing: "Alustetaan...",
     calculating: "Lasketaan...",
     done: "Valmis",

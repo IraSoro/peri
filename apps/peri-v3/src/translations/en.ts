@@ -18,6 +18,8 @@ export const en = {
   welcome: {
     title: "Welcome to",
     lastPeriod: "Let's mark the day of your\nlast period:",
+    usedBefore: "Used Peri before?",
+    import: "Import",
     initializing: "Initialization...",
     calculating: "Performing calculations...",
     done: "Done",

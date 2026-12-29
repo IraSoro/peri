@@ -7,12 +7,14 @@ import {
   useAppInitialized,
   useBlockNextPage,
   useBlockPrevPage,
+  useImportData,
   useLoader,
 } from "@/host/hooks";
 import type { PageItem } from "@/host/shell/HostAppLayout";
 import { PageLayout } from "@/host/shell/PageLayout";
 import { AppSlot } from "@/host/slots/AppSlot";
 import { useTranslation } from "@/translations/i18n";
+import { Button } from "@/ui/Button";
 import { Logo } from "@/ui/Logo";
 import { Typography } from "@/ui/Typography";
 
@@ -58,6 +60,7 @@ const SetupPage = () => {
   const isConfigured = useAppConfigured();
   useBlockNextPage(activePageId === SETUP_ID && !isConfigured);
   useBlockPrevPage(activePageId === SETUP_ID);
+  const { input, chooseFile } = useImportData();
 
   return (
     <PageLayout justify="center">
@@ -69,7 +72,22 @@ const SetupPage = () => {
       >
         {t("welcome.lastPeriod")}
       </Typography>
-      <AppSlot id={calendarAppManifest.id} />
+      <div className="flex w-full flex-col items-center gap-1">
+        <AppSlot id={calendarAppManifest.id} />
+        <div className="flex flex-wrap items-center justify-center">
+          <Typography size={2} color="secondary">
+            {t("welcome.usedBefore")}
+          </Typography>
+          <Button
+            size="sm"
+            className="ps-1.5 pe-1.5 underline"
+            onClick={chooseFile}
+          >
+            {t("welcome.import")}
+          </Button>
+        </div>
+      </div>
+      {input}
     </PageLayout>
   );
 };

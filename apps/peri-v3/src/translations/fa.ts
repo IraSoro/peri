@@ -19,6 +19,8 @@ export const fa: Texts = {
   welcome: {
     title: "خوش آمدید به",
     lastPeriod: "بیایید روز شروع\nآخرین قاعدگی شما را ثبت کنیم:",
+    usedBefore: "قبلاً از Peri استفاده کرده‌اید؟",
+    import: "وارد کردن",
     initializing: "در حال راه‌اندازی...",
     calculating: "در حال محاسبه...",
     done: "انجام شد",

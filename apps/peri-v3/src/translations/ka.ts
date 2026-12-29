@@ -16,6 +16,8 @@ export const ka: Texts = {
   welcome: {
     title: "კეთილი იყოს\nთქვენი მობრძანება",
     lastPeriod: "მოვნიშნოთ თქვენი ბოლო\nმენსტრუაციის დღე:",
+    usedBefore: "უკვე გამოგიყენებიათ Peri?",
+    import: "იმპორტი",
     initializing: "ინიციალიზაცია...",
     calculating: "მიმდინარეობს გამოთვლები...",
     done: "მზადაა",

@@ -21,6 +21,8 @@ export const ru: WithPlurals<Texts, "few" | "many"> = {
   welcome: {
     title: "Добро\nпожаловать в",
     lastPeriod: "Давайте отметим день начала ваших последних месячных:",
+    usedBefore: "Уже пользовались Peri?",
+    import: "Импортировать",
     initializing: "Инициализация...",
     calculating: "Выполняем расчёты...",
     done: "Готово",

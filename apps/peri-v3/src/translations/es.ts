@@ -16,6 +16,8 @@ export const es: Texts = {
   welcome: {
     title: "Te damos la bienvenida a",
     lastPeriod: "Marquemos el día de tu\núltima menstruación:",
+    usedBefore: "¿Ya usabas Peri?",
+    import: "Importar",
     initializing: "Inicializando...",
     calculating: "Haciendo cálculos...",
     done: "Listo",

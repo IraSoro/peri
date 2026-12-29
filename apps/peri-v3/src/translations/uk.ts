@@ -21,6 +21,8 @@ export const uk: WithPlurals<Texts, "few" | "many"> = {
   welcome: {
     title: "Ласкаво\nпросимо до",
     lastPeriod: "Позначмо день початку ваших останніх місячних:",
+    usedBefore: "Уже користувалися Peri?",
+    import: "Імпортувати",
     initializing: "Ініціалізація...",
     calculating: "Виконуємо розрахунки...",
     done: "Готово",
