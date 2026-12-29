@@ -1,52 +1,24 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
+
+import { useAppInitialized } from "@/host/hooks";
 
 import { HeaderContext, useHeaderContext } from "./headerContext";
 import { Settings } from "./Settings";
-
-type MenuButtonEntry = {
-  id: string;
-  visible: boolean;
-};
 
 type HeaderProviderProps = {
   children: React.ReactNode;
 };
 
 export const HeaderProvider = ({ children }: HeaderProviderProps) => {
-  const [menuButtonEntries, setMenuButtonEntries] = useState<MenuButtonEntry[]>(
-    [],
-  );
+  const [showMenuButton] = useAppInitialized();
 
-  const setMenuButtonVisible = useCallback((id: string, visible: boolean) => {
-    setMenuButtonEntries((prev) => [
-      ...prev.filter((entry) => entry.id !== id),
-      { id, visible },
-    ]);
-  }, []);
-
-  const clearMenuButtonVisible = useCallback((id: string) => {
-    setMenuButtonEntries((prev) => prev.filter((entry) => entry.id !== id));
-  }, []);
-
-  const showMenuButton =
-    menuButtonEntries.length > 0
-      ? menuButtonEntries[menuButtonEntries.length - 1].visible
-      : true;
-
-  const value = useMemo(
-    () => ({ showMenuButton, setMenuButtonVisible, clearMenuButtonVisible }),
-    [showMenuButton, setMenuButtonVisible, clearMenuButtonVisible],
-  );
+  const value = useMemo(() => ({ showMenuButton }), [showMenuButton]);
 
   return <HeaderContext value={value}>{children}</HeaderContext>;
 };
 
 export const Header = () => {
   const { showMenuButton } = useHeaderContext();
-
-  if (!showMenuButton) {
-    return null;
-  }
 
   return (
     <div className="absolute top-0 z-20 flex min-h-10 w-full items-center justify-center md:min-h-14">

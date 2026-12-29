@@ -7,7 +7,6 @@ import {
   useAppInitialized,
   useBlockNextPage,
   useBlockPrevPage,
-  useHideHeaderMenuButton,
   useLoader,
 } from "@/host/hooks";
 import type { PageItem } from "@/host/shell/HostAppLayout";
@@ -24,7 +23,6 @@ const INITIALIZATION_ID = "initialization";
 const WelcomePage = () => {
   const { t } = useTranslation();
   const activePageId = useActivePageId();
-  useHideHeaderMenuButton(activePageId === WELCOME_ID);
   // NOTE: The block also hides the swipe hint until the animation ends
   const [animated, setAnimated] = useState(false);
   useBlockNextPage(activePageId === WELCOME_ID && !animated);
@@ -57,7 +55,6 @@ const WelcomePage = () => {
 const SetupPage = () => {
   const { t } = useTranslation();
   const activePageId = useActivePageId();
-  useHideHeaderMenuButton(activePageId === SETUP_ID);
   const isConfigured = useAppConfigured();
   useBlockNextPage(activePageId === SETUP_ID && !isConfigured);
   useBlockPrevPage(activePageId === SETUP_ID);
@@ -90,7 +87,6 @@ const InitializationPage = () => {
   const active = activePageId === INITIALIZATION_ID;
   const [, setInitialized] = useAppInitialized();
   const loader = useLoader();
-  useHideHeaderMenuButton(active);
   // NOTE: There is no way on from here, the first run finishes by itself
   useBlockNextPage(active);
   useBlockPrevPage(active);

@@ -5,11 +5,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DuplicatePagerViewportError } from "@/host/shell/errors";
 import { FooterProvider, useFooterContext } from "@/host/shell/Footer";
-import { HeaderProvider } from "@/host/shell/Header";
-import { useHeaderContext } from "@/host/shell/headerContext";
 import { PagerProvider, PagerViewport } from "@/host/shell/Pager";
 
-import { useHideHeaderMenuButton, useLoader } from "./hooks";
+import { useLoader } from "./hooks";
 
 // jsdom has none of these, embla needs them to start
 beforeAll(() => {
@@ -72,45 +70,6 @@ describe("useLoader", () => {
 
     view.rerender(tree(<Loader show message="first" />));
     expect(view.getByTestId("out").textContent).toBe("first");
-  });
-});
-
-describe("useHideHeaderMenuButton", () => {
-  const Observer = () => {
-    return <p data-testid="out">{String(useHeaderContext().showMenuButton)}</p>;
-  };
-  const Hider = ({ hidden }: { hidden: boolean }) => {
-    useHideHeaderMenuButton(hidden);
-    return null;
-  };
-  const tree = (hiders: React.ReactNode) => {
-    return (
-      <HeaderProvider>
-        <Observer />
-        {hiders}
-      </HeaderProvider>
-    );
-  };
-
-  it("hides the button while hidden is true", () => {
-    const view = render(tree(<Hider hidden />));
-    expect(view.getByTestId("out").textContent).toBe("false");
-
-    view.rerender(tree(<Hider hidden={false} />));
-    expect(view.getByTestId("out").textContent).toBe("true");
-  });
-
-  it("keeps the button hidden while another component hides it", () => {
-    const view = render(
-      tree(
-        <>
-          <Hider hidden />
-          <Hider hidden={false} />
-        </>,
-      ),
-    );
-
-    expect(view.getByTestId("out").textContent).toBe("false");
   });
 });
 

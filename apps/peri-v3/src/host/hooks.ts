@@ -3,7 +3,6 @@ import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 import type { AlertInput } from "@/host/shell/Alerts";
 import { useAlertsContext } from "@/host/shell/Alerts";
 import { useFooterContext } from "@/host/shell/Footer";
-import { useHeaderContext } from "@/host/shell/headerContext";
 import { usePagerContext } from "@/host/shell/Pager";
 import type { HostData, PageConfig, Settings } from "@/host/types";
 import { useStoreSelector } from "@/sdk/shared/useStoreSelector";
@@ -151,22 +150,6 @@ export function useTimedLoader(ms = 0.5 * 1000) {
     },
     [loader, ms],
   );
-}
-
-/** Hides the header menu button while `hidden` is true and the component is mounted */
-export function useHideHeaderMenuButton(hidden: boolean) {
-  const { setMenuButtonVisible, clearMenuButtonVisible } = useHeaderContext();
-  const id = useId();
-
-  useEffect(() => {
-    if (!hidden) {
-      clearMenuButtonVisible(id);
-      return;
-    }
-
-    setMenuButtonVisible(id, false);
-    return () => clearMenuButtonVisible(id);
-  }, [hidden, id, setMenuButtonVisible, clearMenuButtonVisible]);
 }
 
 /** Id of the page the pager shows now */

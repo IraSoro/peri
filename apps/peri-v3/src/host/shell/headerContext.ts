@@ -1,14 +1,12 @@
-// NOTE: Apart from the header: `host/hooks.ts` reads this context, and the
-// header leads back to those hooks through the settings. That loop breaks hot
-// reload
+// NOTE: Apart from the header, so `host/hooks` can read this context: the
+// header leads back to those hooks through the settings, and such a loop breaks
+// hot reload
 import { createContext, useContext } from "react";
 
 import { OutsideProviderError } from "./errors";
 
 type HeaderContextProps = {
   showMenuButton: boolean;
-  setMenuButtonVisible: (id: string, visible: boolean) => void;
-  clearMenuButtonVisible: (id: string) => void;
 };
 
 export const HeaderContext = createContext<HeaderContextProps | null>(null);
